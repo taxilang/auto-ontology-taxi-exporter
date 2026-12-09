@@ -13,6 +13,7 @@
 
    <modules>
       <module>ao-to-taxi-generator</module>
+      <module>ao-to-taxi-cli</module>
    </modules>
 
    <properties>

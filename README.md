@@ -28,13 +28,33 @@ Needs Taxi `1.75.0-SNAPSHOT` with the SchemaWriter fixes from taxi-lang branch
 cd taxi-lang && git checkout fix/schema-writer-lenient-quotes-docs && ./mvnw -s mvn-settings.xml install -pl compiler -am -DskipTests
 ```
 
-## Use (library, for now)
+## Use
+
+```bash
+export AO_API_KEY=...       # an Auto Ontology API token
+java -jar ao-to-taxi-cli/target/ao-to-taxi.jar \
+   --url https://ao.example.com --profile ao-import.conf --output generated/ \
+   --save-snapshot snapshot.json   # optional: keep what was read, to rerun with --snapshot instead of --url
+```
+
+It writes one directory per package (`taxi.conf` and `src/`), replacing a previous export of the same package so
+nothing dropped from Auto Ontology is left behind; it won't touch a directory holding anything else. Review the diff
+and commit it: a renamed column in the source database removes a type, which is a breaking change someone should
+approve. Warnings (metrics it couldn't publish) and notes (keys it inferred) go to stderr.
+
+`./mvnw -Pnative package` builds `ao-to-taxi-cli/target/ao-to-taxi`, a native binary that needs no Java. It needs
+GraalVM, and hasn't been built yet: none is installed where this was written, so reachability metadata may need
+adding (`-Pnative` with the tracing agent, as taxi-cli does).
+
+It reads Auto Ontology 1.3.0's API: the terms, each term's detail and attributes (the model export leaves out
+certification), and `POST /api/model/export`. Once the export carries certification, the per-term calls can go.
+
+As a library:
 
 ```kotlin
-val profile = ImportProfile.load(Path.of("ao-import.conf"))
-val result = AutoOntologyTaxiGenerator(profile).generate(AutoOntologySnapshot.read(Path.of("snapshot.json")))
+val result = AutoOntologyTaxiGenerator(ImportProfile.load(Path.of("ao-import.conf"))).generate(AutoOntologySnapshot.read(Path.of("snapshot.json")))
 result.packages   // annotations, vocabulary, bindings: name, version, dependencies, taxiConf, sources
-result.messages   // warnings: metrics that couldn't be published, keys that were guessed
+result.messages   // warnings and notes
 ```
 
 The profile holds what Auto Ontology has no field for (the spike's `bindings/crosswalk.json`): shared identities,
@@ -50,13 +70,14 @@ and asks for a `pinned` name or an `identities` entry.
 `SpikeParitySpec` generates from the spike's last snapshot with its crosswalk and checks the result says what the
 Python exporter's committed packages say (types, base types, drafts, enums and synonyms, models, keys, table
 operations, metric SQL), and that the spike's hand-written `acme-sources` and `acme-questions` still compile against
-it. `./mvnw verify` fails below 90% line coverage.
+it. `CliSpec` runs the command against a stand-in for Auto Ontology's API serving that snapshot. `./mvnw verify`
+fails below 90% line coverage.
 
 ## Status: phase 0 (can Taxi's SchemaWriter write what the spike emits?)
 
 `SchemaWriterRoundTripSpec` compiles the spike's committed packages (`../packages`), writes them back with
 `SchemaWriter` (Taxi 1.74.0), recompiles and compares. Orbital's JDBC annotations are stubbed from Orbital's
-`JdbcConnectorTaxi.kt` (`src/test/resources/stubs/orbital-jdbc.taxi`).
+`JdbcConnectorTaxi.kt` (`orbital-jdbc.taxi`, which the generator also compiles its bindings against).
 
 Survives the round trip: every type, enum synonyms, annotations with arguments on types and fields, services, `table`
 operations and `@SqlQuery`.
