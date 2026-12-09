@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+   <modelVersion>4.0.0</modelVersion>
+
+   <groupId>org.taxilang</groupId>
+   <artifactId>ao-to-taxi-parent</artifactId>
+   <version>0.1.0-SNAPSHOT</version>
+   <packaging>pom</packaging>
+   <name>ao-to-taxi-parent</name>
+   <description>Exports NVIDIA Auto Ontology ontologies as Taxi packages</description>
+
+   <modules>
+      <module>ao-to-taxi-generator</module>
+   </modules>
+
+   <properties>
+      <java.version>21</java.version>
+      <kotlin.version>2.2.21</kotlin.version>
+      <kotlin.compiler.jvmTarget>${java.version}</kotlin.compiler.jvmTarget>
+      <taxi.version>1.74.0</taxi.version>
+      <kotest.version>5.9.1</kotest.version>
+      <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+   </properties>
+
+   <repositories>
+      <!-- Taxi releases after 1.73.0 are published here, not to Maven Central -->
+      <repository>
+         <id>repo.orbitalhq.com</id>
+         <url>https://repo.orbitalhq.com/release</url>
+         <snapshots>
+            <enabled>false</enabled>
+         </snapshots>
+      </repository>
+   </repositories>
+
+   <dependencyManagement>
+      <dependencies>
+         <dependency>
+            <groupId>org.taxilang</groupId>
+            <artifactId>compiler</artifactId>
+            <version>${taxi.version}</version>
+         </dependency>
+         <dependency>
+            <groupId>org.jetbrains.kotlin</groupId>
+            <artifactId>kotlin-stdlib</artifactId>
+            <version>${kotlin.version}</version>
+         </dependency>
+         <dependency>
+            <groupId>io.kotest</groupId>
+            <artifactId>kotest-runner-junit5-jvm</artifactId>
+            <version>${kotest.version}</version>
+         </dependency>
+         <dependency>
+            <groupId>io.kotest</groupId>
+            <artifactId>kotest-assertions-core-jvm</artifactId>
+            <version>${kotest.version}</version>
+         </dependency>
+      </dependencies>
+   </dependencyManagement>
+
+   <build>
+      <pluginManagement>
+         <plugins>
+            <plugin>
+               <groupId>org.jetbrains.kotlin</groupId>
+               <artifactId>kotlin-maven-plugin</artifactId>
+               <version>${kotlin.version}</version>
+               <executions>
+                  <execution>
+                     <id>compile</id>
+                     <goals>
+                        <goal>compile</goal>
+                     </goals>
+                     <configuration>
+                        <!-- Kotlin sources live in src/main/java, as in taxi-lang -->
+                        <sourceDirs>
+                           <sourceDir>src/main/java</sourceDir>
+                        </sourceDirs>
+                     </configuration>
+                  </execution>
+                  <execution>
+                     <id>test-compile</id>
+                     <goals>
+                        <goal>test-compile</goal>
+                     </goals>
+                     <configuration>
+                        <sourceDirs>
+                           <sourceDir>src/test/java</sourceDir>
+                        </sourceDirs>
+                     </configuration>
+                  </execution>
+               </executions>
+            </plugin>
+            <plugin>
+               <groupId>org.apache.maven.plugins</groupId>
+               <artifactId>maven-surefire-plugin</artifactId>
+               <version>3.2.5</version>
+               <configuration>
+                  <includes>
+                     <include>*Spec</include>
+                     <include>*Test</include>
+                  </includes>
+               </configuration>
+            </plugin>
+            <plugin>
+               <groupId>org.jacoco</groupId>
+               <artifactId>jacoco-maven-plugin</artifactId>
+               <version>0.8.13</version>
+               <executions>
+                  <execution>
+                     <id>prepare-agent</id>
+                     <goals>
+                        <goal>prepare-agent</goal>
+                     </goals>
+                  </execution>
+                  <execution>
+                     <id>report</id>
+                     <phase>verify</phase>
+                     <goals>
+                        <goal>report</goal>
+                     </goals>
+                  </execution>
+               </executions>
+            </plugin>
+         </plugins>
+      </pluginManagement>
+   </build>
+</project>
