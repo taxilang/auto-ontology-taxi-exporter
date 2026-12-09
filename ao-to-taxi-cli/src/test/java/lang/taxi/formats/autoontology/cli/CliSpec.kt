@@ -8,6 +8,7 @@ import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
+import io.kotest.matchers.string.shouldStartWith
 import lang.taxi.Compiler
 import lang.taxi.formats.autoontology.AutoOntologySnapshot
 import lang.taxi.messages.Severity
@@ -26,9 +27,8 @@ private val profileFile = Path.of("../ao-to-taxi-generator/src/test/resources/ac
 private const val API_KEY = "test-key"
 
 /**
- * A stand-in for Auto Ontology's REST API, serving the spike's snapshot the way the real endpoints do: paged term
- * lists, term details and attributes wrapped in `data`, and the model export as YAML. Pages are small, so paging is
- * exercised.
+ * A stand-in for Auto Ontology's REST API, serving the spike's snapshot the way the real endpoints do: term lists
+ * (every row when no `limit` is given), term details and attributes wrapped in `data`, and the model export as YAML.
  */
 private fun fakeAutoOntology(): HttpServer {
    val snapshot = AutoOntologySnapshot.mapper.readTree(snapshotFile.toFile())
@@ -37,7 +37,7 @@ private fun fakeAutoOntology(): HttpServer {
    fun page(items: List<JsonNode>, query: String?, field: String): String {
       val params = query.orEmpty().split("&").associate { it.substringBefore("=") to it.substringAfter("=") }
       val skip = params["skip"]?.toInt() ?: 0
-      val limit = minOf(params["limit"]?.toInt() ?: 100, 2)
+      val limit = params["limit"]?.toInt() ?: items.size
       return json.writeValueAsString(mapOf(field to items.drop(skip).take(limit), "total" to items.size, "count" to items.size))
    }
    return HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0).apply {
@@ -84,7 +84,7 @@ class CliSpec : DescribeSpec({
       afterSpec { server.stop(0) }
       val url = "http://127.0.0.1:${server.address.port}"
 
-      it("reads the same ontology as the saved snapshot, across pages") {
+      it("reads the same ontology as the saved snapshot") {
          val read = AutoOntologyClient(url, API_KEY).snapshot()
          val saved = AutoOntologySnapshot.read(snapshotFile)
          read.copy(source = saved.source, takenAt = saved.takenAt) shouldBe saved
@@ -131,6 +131,52 @@ class CliSpec : DescribeSpec({
          run.exitCode shouldBe 1
          run.err shouldContain "isn't a previous export of com.acme/acme-ontology"
          output.resolve("acme-ontology/notes.md").readText() shouldBe "mine"
+      }
+   }
+
+   describe("refusing to write") {
+      it("doesn't follow a symbolic link when replacing a previous export") {
+         val output = Files.createTempDirectory("ao-to-taxi")
+         ao2taxi("--profile", "$profileFile", "--output", "$output", "--snapshot", "$snapshotFile")
+         val elsewhere = Files.createTempDirectory("elsewhere").also { it.resolve("precious.txt").writeText("keep") }
+         val src = output.resolve("acme-ontology/src")
+         src.toFile().deleteRecursively()
+         Files.createSymbolicLink(src, elsewhere)
+         ao2taxi("--profile", "$profileFile", "--output", "$output", "--snapshot", "$snapshotFile").exitCode shouldBe 0
+         elsewhere.resolve("precious.txt").readText() shouldBe "keep"
+      }
+
+      it("writes nothing when one package can't be written") {
+         val output = Files.createTempDirectory("ao-to-taxi")
+         output.resolve("acme-warehouse").toFile().mkdirs()
+         ao2taxi("--profile", "$profileFile", "--output", "$output", "--snapshot", "$snapshotFile").exitCode shouldBe 1
+         output.resolve("acme-ontology").exists() shouldBe false
+      }
+
+      it("refuses two packages that would share a directory") {
+         val output = Files.createTempDirectory("ao-to-taxi")
+         val profile = output.resolve("profile.conf").also {
+            it.writeText(profileFile.readText() + "\npackages.bindings { name: \"org.other/acme-ontology\", version: \"0.1.0\" }\n")
+         }
+         ao2taxi("--profile", "$profile", "--output", "$output/out", "--snapshot", "$snapshotFile").let {
+            it.exitCode shouldBe 1
+            it.err shouldContain "would be written to the same directory"
+         }
+      }
+   }
+
+   describe("errors") {
+      it("says in plain words when the snapshot is missing, or the server can't be reached") {
+         ao2taxi("--profile", "$profileFile", "--output", "out", "--snapshot", "nope.json").err.trim() shouldBe "No such file: nope.json"
+         ao2taxi("--profile", "$profileFile", "--output", "out", "--url", "http://127.0.0.1:9", env = mapOf("AO_API_KEY" to "k")).let {
+            it.exitCode shouldBe 1
+            it.err shouldStartWith "Couldn't connect to Auto Ontology"
+         }
+      }
+
+      it("says when the profile isn't valid") {
+         val profile = Files.createTempFile("profile", ".conf").also { it.writeText("namespace: [") }
+         ao2taxi("--profile", "$profile", "--output", "out", "--snapshot", "$snapshotFile").err shouldStartWith "The profile isn't valid HOCON"
       }
    }
 

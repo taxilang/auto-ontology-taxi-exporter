@@ -42,9 +42,14 @@ nothing dropped from Auto Ontology is left behind; it won't touch a directory ho
 and commit it: a renamed column in the source database removes a type, which is a breaking change someone should
 approve. Warnings (metrics it couldn't publish) and notes (keys it inferred) go to stderr.
 
-`./mvnw -Pnative package` builds `ao-to-taxi-cli/target/ao-to-taxi`, a native binary that needs no Java. It needs
-GraalVM, and hasn't been built yet: none is installed where this was written, so reachability metadata may need
-adding (`-Pnative` with the tracing agent, as taxi-cli does).
+`--url` is the address people open Auto Ontology at in a browser: its web front end checks the `x-api-key` token,
+not the API server behind it.
+
+`./mvnw -Pnative package` builds `ao-to-taxi-cli/target/ao-to-taxi`, a native binary that needs no Java. **It hasn't
+been built, and won't run yet:** there's no reachability metadata, and jcommander, Jackson's Kotlin data classes and
+the `orbital-jdbc.taxi` resource all need it. Generate it with GraalVM's tracing agent over `CliSpec`, as taxi-cli
+did for its own (`META-INF/native-image`). That repeats taxi-cli's work, which is one argument for adding this to
+`taxi` as a command rather than shipping a second binary.
 
 It reads Auto Ontology 1.3.0's API: the terms, each term's detail and attributes (the model export leaves out
 certification), and `POST /api/model/export`. Once the export carries certification, the per-term calls can go.

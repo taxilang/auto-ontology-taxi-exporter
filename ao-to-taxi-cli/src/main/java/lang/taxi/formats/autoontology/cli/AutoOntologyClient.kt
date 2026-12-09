@@ -17,7 +17,8 @@ class AutoOntologyException(message: String) : RuntimeException(message)
 
 /**
  * Reads an ontology from Auto Ontology's REST API: every term with its column and SQL attributes, and the model
- * export (the catalogue of databases, tables, columns and keys). Authenticates with an API token in `x-api-key`.
+ * export (the catalogue of databases, tables, columns and keys). Authenticates with an API token in `x-api-key`,
+ * which Auto Ontology's web front end checks: [baseUrl] is the address people open in a browser.
  *
  * The model export alone would do, but Auto Ontology 1.3.0's leaves out certification, so each term is read too.
  */
@@ -30,12 +31,12 @@ class AutoOntologyClient(
    private val json = AutoOntologySnapshot.mapper
 
    fun snapshot(): AutoOntologySnapshot {
-      val terms = paged("/api/terms", "terms").map { term ->
+      val terms = list("/api/terms", "terms").map { term ->
          val id = term.get("id").asText()
          (term as ObjectNode).apply {
             set<JsonNode>("detail", getJson("/api/terms/$id").get("data"))
-            set<JsonNode>("column_attributes", json.valueToTree(paged("/api/terms/$id/column-attributes", "data")))
-            set<JsonNode>("sql_attributes", json.valueToTree(paged("/api/terms/$id/sql-attributes", "data")))
+            set<JsonNode>("column_attributes", json.valueToTree(list("/api/terms/$id/column-attributes", "data")))
+            set<JsonNode>("sql_attributes", json.valueToTree(list("/api/terms/$id/sql-attributes", "data")))
          }
       }
       val export = YAMLMapper().readTree(send("POST", "/api/model/export", """{"format": "auto_ontology"}"""))
@@ -48,15 +49,9 @@ class AutoOntologyClient(
       return json.treeToValue(snapshot, AutoOntologySnapshot::class.java)
    }
 
-   private fun paged(path: String, itemsField: String): List<JsonNode> {
-      val items = mutableListOf<JsonNode>()
-      while (true) {
-         val page = getJson("$path?skip=${items.size}&limit=$PAGE_SIZE")
-         val pageItems = (page.get(itemsField) as? ArrayNode)?.toList().orEmpty()
-         items += pageItems
-         if (pageItems.isEmpty() || items.size >= page.path("total").asInt(0)) return items
-      }
-   }
+   /** Every row of a list endpoint: with no `limit`, Auto Ontology returns them all in one response. */
+   private fun list(path: String, itemsField: String): List<JsonNode> =
+      (getJson(path).get(itemsField) as? ArrayNode)?.toList().orEmpty()
 
    private fun getJson(path: String): JsonNode = json.readTree(send("GET", path, null))
 
@@ -74,9 +69,5 @@ class AutoOntologyClient(
          throw AutoOntologyException("$method $path returned ${response.statusCode()}$hint: ${response.body().take(300)}")
       }
       return response.body()
-   }
-
-   private companion object {
-      const val PAGE_SIZE = 100
    }
 }

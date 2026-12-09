@@ -8,7 +8,20 @@ import lang.taxi.formats.autoontology.AutoOntologySnapshot
 import lang.taxi.formats.autoontology.AutoOntologyTaxiGenerator
 import lang.taxi.formats.autoontology.GeneratedPackage
 import lang.taxi.formats.autoontology.ImportProfile
+import com.fasterxml.jackson.core.JsonProcessingException
+import com.fasterxml.jackson.databind.JsonMappingException
+import com.typesafe.config.ConfigException
+import java.io.IOException
 import java.io.PrintStream
+import java.net.ConnectException
+import java.net.http.HttpConnectTimeoutException
+import java.net.http.HttpTimeoutException
+import java.nio.file.FileVisitResult
+import java.nio.file.Files
+import java.nio.file.LinkOption
+import java.nio.file.NoSuchFileException
+import java.nio.file.SimpleFileVisitor
+import java.nio.file.attribute.BasicFileAttributes
 import java.nio.file.Path
 import kotlin.io.path.createDirectories
 import kotlin.io.path.exists
@@ -68,15 +81,14 @@ fun run(args: Array<String>, env: Map<String, String> = System.getenv(), out: Pr
       options.saveSnapshot?.let { Path.of(it).writeText(AutoOntologySnapshot.mapper.writerWithDefaultPrettyPrinter().writeValueAsString(snapshot)) }
       val result = AutoOntologyTaxiGenerator(ImportProfile.load(Path.of(options.profile))).generate(snapshot)
       result.messages.forEach { err.println("${it.level}: ${it.message}") }
+      checkWritable(result.packages, Path.of(options.output))
       result.packages.forEach { pkg ->
          val dir = writePackage(pkg, Path.of(options.output))
          out.println("Wrote ${pkg.name} ${pkg.version} to $dir")
       }
       0
-   } catch (e: AutoOntologyExportException) {
-      err.println(e.message); 1
-   } catch (e: AutoOntologyException) {
-      err.println(e.message); 1
+   } catch (e: Exception) {
+      err.println(describe(e)); 1
    }
 }
 
@@ -86,19 +98,61 @@ fun run(args: Array<String>, env: Map<String, String> = System.getenv(), out: Pr
  * refused.
  */
 fun writePackage(pkg: GeneratedPackage, output: Path): Path {
-   val dir = output.resolve(pkg.name.substringAfter('/'))
+   val dir = packageDir(pkg, output)
    val taxiConf = dir.resolve("taxi.conf")
    if (dir.exists()) {
       val existingName = if (taxiConf.exists()) NAME.find(taxiConf.readText())?.groupValues?.get(1)?.trim('"') else null
       if (existingName != pkg.name) {
          throw AutoOntologyExportException("$dir exists and isn't a previous export of ${pkg.name}; not overwriting it")
       }
-      dir.resolve("src").toFile().deleteRecursively()
+      deleteWithoutFollowingLinks(dir.resolve("src"))
    }
    val src = dir.resolve("src").createDirectories()
    taxiConf.writeText(pkg.taxiConf)
    pkg.sources.forEach { (file, content) -> src.resolve(file).writeText(content) }
    return dir
+}
+
+/** Checks every package can be written before any is, so a refusal doesn't leave half an export behind. */
+fun checkWritable(packages: List<GeneratedPackage>, output: Path) {
+   packages.groupBy { packageDir(it, output) }.values.firstOrNull { it.size > 1 }?.let { clash ->
+      throw AutoOntologyExportException("${clash.joinToString(" and ") { it.name }} would be written to the same directory; rename one in the profile")
+   }
+   packages.forEach { pkg ->
+      val dir = packageDir(pkg, output)
+      val taxiConf = dir.resolve("taxi.conf")
+      if (dir.exists() && (!taxiConf.exists() || NAME.find(taxiConf.readText())?.groupValues?.get(1)?.trim('"') != pkg.name)) {
+         throw AutoOntologyExportException("$dir exists and isn't a previous export of ${pkg.name}; not overwriting it")
+      }
+   }
+}
+
+private fun packageDir(pkg: GeneratedPackage, output: Path): Path {
+   val name = pkg.name.substringAfter('/')
+   if (!Regex("[A-Za-z0-9][A-Za-z0-9._-]*").matches(name) || name.contains("..")) {
+      throw AutoOntologyExportException("Package name ${pkg.name} can't be a directory name")
+   }
+   return output.resolve(name)
+}
+
+/** Deletes [path] and what's under it; a symbolic link is removed, never followed. */
+private fun deleteWithoutFollowingLinks(path: Path) {
+   if (!Files.exists(path, LinkOption.NOFOLLOW_LINKS)) return
+   Files.walkFileTree(path, object : SimpleFileVisitor<Path>() {
+      override fun visitFile(file: Path, attrs: BasicFileAttributes): FileVisitResult = FileVisitResult.CONTINUE.also { Files.delete(file) }
+      override fun postVisitDirectory(dir: Path, exc: IOException?): FileVisitResult = FileVisitResult.CONTINUE.also { Files.delete(dir) }
+   })
+}
+
+/** An error in plain words: what went wrong, without a stack trace. */
+private fun describe(e: Exception): String = when (e) {
+   is AutoOntologyExportException, is AutoOntologyException -> e.message.orEmpty()
+   is NoSuchFileException -> "No such file: ${e.file}"
+   is ConnectException, is HttpConnectTimeoutException -> "Couldn't connect to Auto Ontology: ${e.message ?: e.javaClass.simpleName}"
+   is HttpTimeoutException -> "Auto Ontology took too long to answer"
+   is ConfigException -> "The profile isn't valid HOCON: ${e.message}"
+   is JsonProcessingException -> "Couldn't read ${if (e is JsonMappingException) "the profile or snapshot" else "the input"}: ${e.originalMessage}"
+   else -> "${e.javaClass.simpleName}: ${e.message}"
 }
 
 private val NAME = Regex("""(?m)^\s*name\s*[:=]\s*(\S+)""")

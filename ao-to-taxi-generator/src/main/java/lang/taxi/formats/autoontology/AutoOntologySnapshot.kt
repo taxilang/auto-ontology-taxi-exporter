@@ -3,7 +3,9 @@ package lang.taxi.formats.autoontology
 import com.fasterxml.jackson.databind.DeserializationFeature
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.fasterxml.jackson.databind.PropertyNamingStrategies
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
+import com.fasterxml.jackson.databind.json.JsonMapper
+import com.fasterxml.jackson.module.kotlin.KotlinFeature
+import com.fasterxml.jackson.module.kotlin.KotlinModule
 import com.fasterxml.jackson.module.kotlin.readValue
 import java.nio.file.Path
 import kotlin.io.path.readText
@@ -23,7 +25,10 @@ data class AutoOntologySnapshot(
    val modelExport: AoModelExport
 ) {
    companion object {
-      val mapper: ObjectMapper = jacksonObjectMapper()
+      /** Reads Auto Ontology's JSON: a null where a field has a default (a name, a list) takes the default. */
+      val mapper: ObjectMapper = JsonMapper.builder()
+         .addModule(KotlinModule.Builder().enable(KotlinFeature.NullIsSameAsDefault).build())
+         .build()
          .setPropertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE)
          .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
 
@@ -34,7 +39,8 @@ data class AutoOntologySnapshot(
 
 data class AoTerm(
    val id: String,
-   val name: String,
+   /** Optional in Auto Ontology's API: without one, the id stands in. */
+   val name: String = id,
    val description: String? = null,
    /** certified, partial or pending */
    val certification: String? = null,
@@ -49,7 +55,8 @@ data class AoTableRef(val id: String)
 
 data class AoColumnAttribute(
    val id: String,
-   val name: String,
+   /** Optional in Auto Ontology's API: without one, the id stands in. */
+   val name: String = id,
    val description: String? = null,
    val certified: Boolean = false,
    val primaryColumn: AoColumnRef? = null,
@@ -61,7 +68,8 @@ data class AoColumnRef(val id: String)
 /** A metric: a SQL query a person wrote or reviewed, returning one aggregate value. */
 data class AoSqlAttribute(
    val id: String,
-   val name: String,
+   /** Optional in Auto Ontology's API: without one, the id stands in. */
+   val name: String = id,
    val description: String? = null,
    val certified: Boolean = false,
    val sql: String? = null,

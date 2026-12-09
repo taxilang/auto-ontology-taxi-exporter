@@ -76,6 +76,17 @@ private fun profile(extra: String = "") = ImportProfile.parse(
 private fun ExportResult.compile(): TaxiDocument = compileOrFail(packages.flatMap { it.sources.values } + orbitalJdbcStub())
 
 class AutoOntologyTaxiGeneratorSpec : DescribeSpec({
+   describe("reading Auto Ontology's JSON") {
+      it("takes the id for a missing name, and an empty list for a null one, as Auto Ontology's API allows") {
+         val snapshot = AutoOntologySnapshot.read(
+            """{"source": "s", "taken_at": "t", "model_export": {"data_layer": {"databases": []}},
+               "terms": [{"id": "term-1", "name": null, "column_attributes": [{"id": "a-1", "referenced_columns": null}]}]}"""
+         )
+         snapshot.terms.single().name shouldBe "term-1"
+         snapshot.terms.single().columnAttributes.single().let { it.name shouldBe "a-1"; it.referencedColumns shouldBe emptyList() }
+      }
+   }
+
    describe("the vocabulary") {
       val result = AutoOntologyTaxiGenerator(profile()).generate(shopSnapshot())
       val doc = result.compile()
