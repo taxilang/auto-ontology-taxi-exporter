@@ -1,0 +1,10 @@
+// Just enough of Orbital's S3 connector and CSV format declarations for the spike's hand-written
+// packages/acme-sources to compile in tests without Orbital. Orbital builds the real ones at runtime.
+namespace com.orbitalhq.aws.s3 {
+   annotation S3Service { connectionName : String }
+   annotation S3Operation { bucket : String }
+   type FilenamePattern inherits String
+}
+namespace com.orbitalhq.formats {
+   annotation Csv {}
+}

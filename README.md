@@ -28,6 +28,30 @@ Needs Taxi `1.75.0-SNAPSHOT` with the SchemaWriter fixes from taxi-lang branch
 cd taxi-lang && git checkout fix/schema-writer-lenient-quotes-docs && ./mvnw -s mvn-settings.xml install -pl compiler -am -DskipTests
 ```
 
+## Use (library, for now)
+
+```kotlin
+val profile = ImportProfile.load(Path.of("ao-import.conf"))
+val result = AutoOntologyTaxiGenerator(profile).generate(AutoOntologySnapshot.read(Path.of("snapshot.json")))
+result.packages   // annotations, vocabulary, bindings: name, version, dependencies, taxiConf, sources
+result.messages   // warnings: metrics that couldn't be published, keys that were guessed
+```
+
+The profile holds what Auto Ontology has no field for (the spike's `bindings/crosswalk.json`): shared identities,
+pinned names, code lists and their mappings, each metric's grain, the Orbital connection per database, and the
+packaging. See `ImportProfile` for every setting, and `src/test/resources/acme-profile.conf` for the spike's crosswalk
+written as one.
+
+The generator refuses, rather than guesses, when two different columns would get the same type name: it names them
+and asks for a `pinned` name or an `identities` entry.
+
+## Tests
+
+`SpikeParitySpec` generates from the spike's last snapshot with its crosswalk and checks the result says what the
+Python exporter's committed packages say (types, base types, drafts, enums and synonyms, models, keys, table
+operations, metric SQL), and that the spike's hand-written `acme-sources` and `acme-questions` still compile against
+it. `./mvnw verify` fails below 90% line coverage.
+
 ## Status: phase 0 (can Taxi's SchemaWriter write what the spike emits?)
 
 `SchemaWriterRoundTripSpec` compiles the spike's committed packages (`../packages`), writes them back with

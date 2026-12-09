@@ -11,10 +11,6 @@ import lang.taxi.messages.Severity
 import lang.taxi.services.Table
 import lang.taxi.types.EnumType
 import lang.taxi.types.ObjectType
-import java.nio.file.Files
-import java.nio.file.Path
-import kotlin.io.path.extension
-import kotlin.io.path.readText
 
 /**
  * Phase 0: can Taxi's own SchemaWriter write everything the Python spike (tools/ao2taxi.py) emitted?
@@ -24,14 +20,7 @@ import kotlin.io.path.readText
  * SchemaWriter for.
  */
 class SchemaWriterRoundTripSpec : DescribeSpec({
-   val spikePackages = Path.of("../../packages")
-   fun taxiSources(pkg: String): List<String> =
-      Files.walk(spikePackages.resolve(pkg).resolve("src")).use { paths ->
-         paths.filter { it.extension == "taxi" }.sorted().map { it.readText() }.toList()
-      }
-
-   val orbitalJdbcStub = SchemaWriterRoundTripSpec::class.java.getResource("/stubs/orbital-jdbc.taxi")!!.readText()
-   val originalSources = taxiSources("acme-ontology") + taxiSources("acme-warehouse") + orbitalJdbcStub
+   val originalSources = spikeSources("acme-ontology", "acme-warehouse") + orbitalJdbcStub()
 
    val original: TaxiDocument = compileOrFail(originalSources)
    val written: List<String> = SchemaWriter().generateSchemas(listOf(original))
@@ -136,10 +125,3 @@ class SchemaWriterRoundTripSpec : DescribeSpec({
       }
    }
 })
-
-private fun compileOrFail(sources: List<String>): TaxiDocument {
-   val (errors, doc) = Compiler.forStrings(sources).compileWithMessages()
-   val fatal = errors.filter { it.severity == Severity.ERROR }
-   check(fatal.isEmpty()) { "The input doesn't compile: ${fatal.joinToString("\n") { it.detailMessage }}" }
-   return doc
-}
