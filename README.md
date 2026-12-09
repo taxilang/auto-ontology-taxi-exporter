@@ -18,7 +18,14 @@ to ship as a native binary (GraalVM) so users don't need Java. Modelled on taxi-
 ## Build
 
 ```bash
-./mvnw verify          # Java 21; depends on Taxi 1.74.0 from https://repo.orbitalhq.com/release
+./mvnw verify          # Java 21
+```
+
+Needs Taxi `1.75.0-SNAPSHOT` with the SchemaWriter fixes from taxi-lang branch
+`fix/schema-writer-lenient-quotes-docs`, installed locally until it's released:
+
+```bash
+cd taxi-lang && git checkout fix/schema-writer-lenient-quotes-docs && ./mvnw -s mvn-settings.xml install -pl compiler -am -DskipTests
 ```
 
 ## Status: phase 0 (can Taxi's SchemaWriter write what the spike emits?)
@@ -30,11 +37,10 @@ to ship as a native binary (GraalVM) so users don't need Java. Modelled on taxi-
 Survives the round trip: every type, enum synonyms, annotations with arguments on types and fields, services, `table`
 operations and `@SqlQuery`.
 
-Gaps, each a disabled test naming the gap; all three are SchemaWriter fixes in taxi-lang (still present on `main`):
+Three gaps were found against Taxi 1.74.0; all are fixed, and the spec now passes in full:
 
-1. **`lenient` is dropped.** `EnumType.isLenient` is never written. The value-mapping enums need it.
-2. **Multi-line docs drift.** Continuation lines in `[[ ]]` gain indentation on every round trip, so output isn't
-   stable across runs.
-3. **Annotation strings aren't quoted for their content.** A value holding `"` is written as invalid Taxi. Taxi
-   string literals don't process backslash escapes, but triple-quoted literals hold both quote kinds (tested), so the
-   writer should pick `"`, `'` or `"""` from the content. Metric SQL needs this.
+1. **`lenient` was dropped.** Fixed in SchemaWriter (taxi-lang branch above).
+2. **Multi-line docs gained indentation** on every round trip. Already fixed on taxi-lang `develop`.
+3. **Annotation strings weren't quoted for their content**, so a value holding `"` was written as invalid Taxi. Taxi
+   strings don't process backslash escapes; SchemaWriter now picks `"`, `'` or `"""` from the content (taxi-lang
+   branch above). Metric SQL needs this.

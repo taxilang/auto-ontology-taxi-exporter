@@ -52,7 +52,7 @@ class SchemaWriterRoundTripSpec : DescribeSpec({
 
       // GAP 1: SchemaWriter writes every enum as `enum`; EnumType.isLenient is never written. Lenient matters: the
       // value-mapping enums (CrmCountryName etc.) rely on it. Fix upstream in taxi-lang's SchemaWriter.
-      it("keep lenient on enums").config(enabled = false) {
+      it("keep lenient on enums") {
          val lenient = { doc: TaxiDocument ->
             generatedTypes(doc).filterIsInstance<EnumType>().filter { it.isLenient }.map { it.qualifiedName }.sorted()
          }
@@ -83,7 +83,7 @@ class SchemaWriterRoundTripSpec : DescribeSpec({
 
       // GAP 2: SchemaWriter indents the continuation lines of a [[ doc ]] and the compiler keeps that indentation, so
       // every round trip adds leading spaces to multi-line docs. Generated output wouldn't be stable across runs.
-      it("keep type docs").config(enabled = false) {
+      it("keep type docs") {
          val docs = { doc: TaxiDocument -> generatedTypes(doc).associate { it.qualifiedName to it.typeDoc?.trim() } }
          docs(rewritten) shouldBe docs(original)
       }
@@ -128,7 +128,7 @@ class SchemaWriterRoundTripSpec : DescribeSpec({
 
       // GAP 3: SchemaWriter always writes "value" with the content as is, so a value holding a double quote is written
       // as invalid Taxi. It should pick the quoting from the content (", ', then triple quotes).
-      it("survive a round trip through SchemaWriter").config(enabled = false) {
+      it("survive a round trip through SchemaWriter") {
          val doc = compileOrFail(listOf(source))
          val (errors, back) = Compiler.forStrings(SchemaWriter().generateSchemas(listOf(doc))).compileWithMessages()
          errors.filter { it.severity == Severity.ERROR }.map { it.detailMessage }.shouldBeEmpty()
