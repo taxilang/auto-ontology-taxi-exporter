@@ -4,7 +4,6 @@ import lang.taxi.Compiler
 import lang.taxi.TaxiDocument
 import lang.taxi.generators.Level
 import lang.taxi.generators.Message
-import lang.taxi.generators.NamingUtils.replaceFirstCharacterIfDigit
 import lang.taxi.generators.SchemaWriter
 import lang.taxi.messages.Severity
 import lang.taxi.packages.TaxiPackageProject
@@ -26,7 +25,6 @@ import lang.taxi.types.QualifiedName
 import lang.taxi.types.Type
 import lang.taxi.types.TypeKind
 import lang.taxi.writers.ConfigWriter
-import java.text.Normalizer
 import lang.taxi.services.Table as TableMember
 
 /** One Taxi package: [sources] maps a file name, relative to `src/`, to its content. */
@@ -107,8 +105,9 @@ class AutoOntologyTaxiGenerator(private val profile: ImportProfile) {
          buildEnums()
 
          val vocabularySources = write(TaxiDocument(vocabulary.values.sortedBy { it.qualifiedName }.toSet(), emptySet()))
-         validate(vocabularySources)
          val bindingSources = catalog.databases.flatMap { database -> write(bindings(database, metrics)).toList() }.toMap()
+         validate("vocabulary", vocabularySources.values)
+         validate("bindings", vocabularySources.values + bindingSources.values + ORBITAL_JDBC_DECLARATIONS)
          reportUnpublishedMetrics(metrics)
          return ExportResult(packages(vocabularySources, bindingSources), messages)
       }
@@ -173,12 +172,14 @@ class AutoOntologyTaxiGenerator(private val profile: ImportProfile) {
          }
       }
 
-      private data class Metric(val term: AoTerm, val attribute: AoSqlAttribute, val typeName: String, val sql: MetricSql)
+      /** [databases]: where the metric's table can be: the database Auto Ontology names, else those of its term's tables. */
+      private data class Metric(val term: AoTerm, val attribute: AoSqlAttribute, val typeName: String, val sql: MetricSql, val databases: Set<String>)
 
       private fun buildMetricTypes(): List<Metric> = terms.flatMap { term ->
          term.sqlAttributes.mapNotNull { attribute ->
             val query = attribute.query ?: return@mapNotNull null
-            val name = pascal(attribute.name).let { if (it in vocabulary || it in enumNames) pascal(term.name) + it else it }
+            val name = listOf(pascal(attribute.name), pascal(term.name) + pascal(attribute.name)).firstOrNull { it !in vocabulary && it !in enumNames }
+               ?: throw AutoOntologyExportException("Metric '${attribute.name}' on ${term.name} would be named ${pascal(attribute.name)} or ${pascal(term.name)}${pascal(attribute.name)}, and both are taken")
             vocabulary[name] = semanticType(
                name, PrimitiveType.DECIMAL, attribute.description,
                listOfNotNull(
@@ -186,7 +187,9 @@ class AutoOntologyTaxiGenerator(private val profile: ImportProfile) {
                   AutoOntologyAnnotations.draft.takeIf { !attribute.certified }
                )
             )
-            Metric(term, attribute, name, MetricSql.parse(query))
+            val databases = attribute.databaseName?.let { setOf(it) }
+               ?: term.detail?.tables.orEmpty().mapNotNull { catalog.tableKeyById[it.id] }.map { catalog.tables.getValue(it).database }.toSet()
+            Metric(term, attribute, name, MetricSql.parse(query), databases)
          }
       }
 
@@ -223,9 +226,9 @@ class AutoOntologyTaxiGenerator(private val profile: ImportProfile) {
          val members = mutableListOf<ServiceMember>()
          catalog.tablesIn(database).forEach { table ->
             val term = termByTable[table.key]
-            val modelName = pascal(term?.name ?: table.table.name).let { name ->
-               if (models.any { it.qualifiedName == "$namespace.$name" }) name + pascal(table.table.name) else name
-            }
+            val base = pascal(term?.name ?: table.table.name)
+            val modelName = listOf(base, base + pascal(table.table.name), base + pascal(table.schema) + pascal(table.table.name))
+               .first { name -> models.none { it.qualifiedName == "$namespace.$name" } }
             val key = catalog.primaryKey(table.table)
             if (table.table.pk.isEmpty() && key.isNotEmpty()) info("${table.key}: no primary key in the export; took ${key.single()} as the key")
             val fields = table.table.columns.map { column ->
@@ -247,6 +250,7 @@ class AutoOntologyTaxiGenerator(private val profile: ImportProfile) {
          }
          metrics.forEach { metric ->
             val sql = metric.sql as? MetricSql.Parsed ?: return@forEach
+            if (database !in metric.databases) return@forEach
             val table = catalog.findTable(database, sql.table) ?: return@forEach
             publishedMetrics += metric.attribute.id
             metricOperation(metric, sql, table, namespace)?.let { (resultModel, operation) ->
@@ -287,13 +291,19 @@ class AutoOntologyTaxiGenerator(private val profile: ImportProfile) {
          )
          val operation = Operation(
             name = metric.typeName.replaceFirstChar { it.lowercase() } + "For",
-            annotations = listOf(Annotation(ORBITAL_SQL_QUERY, mapOf("sql" to sql.atGrain(grainColumn)))),
+            annotations = listOf(Annotation(ORBITAL_SQL_QUERY, mapOf("sql" to taxiWritable(sql.atGrain(grainColumn, table.dialect))))),
             parameters = listOf(Parameter(emptyList(), grain, MetricSql.KEY_PARAMETER, emptyList())),
             returnType = resultModel,
             compilationUnits = listOf(CompilationUnit.unspecified())
          )
          return resultModel to operation
       }
+
+      /**
+       * Taxi strings don't process escapes, so SQL holding both kinds of quote is written in triple quotes, which
+       * can't end with a double quote (`GROUP BY "CustNo"`). A trailing space doesn't change the SQL, and avoids it.
+       */
+      private fun taxiWritable(sql: String) = if (sql.endsWith('"')) "$sql " else sql
 
       private fun reportUnpublishedMetrics(metrics: List<Metric>) {
          metrics.filter { it.attribute.id !in publishedMetrics }.forEach { metric ->
@@ -342,11 +352,12 @@ class AutoOntologyTaxiGenerator(private val profile: ImportProfile) {
             }
       }
 
-      private fun validate(vocabularySources: Map<String, String>) {
-         val errors = Compiler.forStrings(listOf(AutoOntologyAnnotations.taxi) + vocabularySources.values).validate()
+      /** Compiles what's generated, so a package that wouldn't compile is never written. */
+      private fun validate(what: String, sources: Collection<String>) {
+         val errors = Compiler.forStrings(listOf(AutoOntologyAnnotations.taxi) + sources).validate()
             .filter { it.severity == Severity.ERROR }
          if (errors.isNotEmpty()) {
-            throw AutoOntologyExportException("The generated vocabulary doesn't compile:\n" + errors.joinToString("\n") { "- ${it.detailMessage}" })
+            throw AutoOntologyExportException("The generated $what doesn't compile:\n" + errors.joinToString("\n") { "- ${it.detailMessage}" })
          }
       }
 
@@ -404,34 +415,14 @@ class AutoOntologyTaxiGenerator(private val profile: ImportProfile) {
    }
 
    companion object {
+      // Orbital's JDBC connector annotations: keep in step with Orbital's JdbcConnectorTaxi.Annotations
+      /** Orbital declares these at runtime; a copy lets the bindings be compiled here. */
+      private val ORBITAL_JDBC_DECLARATIONS: String by lazy {
+         AutoOntologyTaxiGenerator::class.java.getResource("orbital-jdbc.taxi")!!.readText()
+      }
       private const val ORBITAL_TABLE = "com.orbitalhq.jdbc.Table"
       private const val ORBITAL_DATABASE_SERVICE = "com.orbitalhq.jdbc.DatabaseService"
       private const val ORBITAL_SQL_QUERY = "com.orbitalhq.jdbc.SqlQuery"
       private val NAMESPACE_DECLARATION = Regex("""(?m)^\s*namespace\s+([\w.]+)""")
-
-      /** A Taxi type name from Auto Ontology's prose name: "Côte d'Ivoire" becomes CoteDIvoire. */
-      internal fun pascal(text: String): String = identifier(text).replaceFirstCharacterIfDigit()
-
-      private fun identifier(text: String): String =
-         Normalizer.normalize(text, Normalizer.Form.NFD).replace(Regex("\\p{M}"), "")
-            .split(Regex("[^A-Za-z0-9]+")).filter { it.isNotEmpty() }
-            .joinToString("") { it.replaceFirstChar(Char::uppercaseChar) }
-
-      /** The Taxi primitive for a SQL column type. */
-      internal fun primitiveFor(sqlType: String?): PrimitiveType {
-         val type = sqlType.orEmpty().lowercase().trim()
-         return when {
-            type.startsWith("bigint") || type.startsWith("int8") || type.startsWith("bigserial") -> PrimitiveType.LONG
-            Regex("^(smallint|int|integer|serial|smallserial|tinyint|mediumint)").containsMatchIn(type) -> PrimitiveType.INTEGER
-            Regex("^(numeric|decimal|money|number)").containsMatchIn(type) -> PrimitiveType.DECIMAL
-            Regex("^(double|float|real)").containsMatchIn(type) -> PrimitiveType.DOUBLE
-            type.startsWith("timestamp") && (type.contains("with time zone") || type.startsWith("timestamptz")) -> PrimitiveType.INSTANT
-            type.startsWith("timestamp") || type.startsWith("datetime") -> PrimitiveType.DATE_TIME
-            type.startsWith("date") -> PrimitiveType.LOCAL_DATE
-            type.startsWith("time") -> PrimitiveType.TIME
-            type.startsWith("bool") -> PrimitiveType.BOOLEAN
-            else -> PrimitiveType.STRING
-         }
-      }
    }
 }

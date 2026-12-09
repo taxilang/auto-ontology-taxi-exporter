@@ -65,7 +65,9 @@ data class AoSqlAttribute(
    val description: String? = null,
    val certified: Boolean = false,
    val sql: String? = null,
-   val expression: String? = null
+   val expression: String? = null,
+   /** The database the SQL runs against, when Auto Ontology records it. */
+   val databaseName: String? = null
 ) {
    val query: String? get() = sql ?: expression
 }

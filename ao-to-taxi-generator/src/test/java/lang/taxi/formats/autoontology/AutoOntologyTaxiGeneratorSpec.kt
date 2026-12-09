@@ -4,6 +4,7 @@ import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.datatest.withData
 import io.kotest.matchers.collections.shouldContainExactly
+import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
@@ -126,6 +127,54 @@ class AutoOntologyTaxiGeneratorSpec : DescribeSpec({
          result.compile().service("shop.ontology.bindings.shop.ShopDatabase").operation("revenueFor").parameters.single().type.qualifiedName shouldBe "shop.ontology.OrderID"
       }
 
+      it("quotes a grain column that isn't lower case, so the database doesn't fold it") {
+         val mixedCase = shopSnapshot().let { snapshot ->
+            val export = snapshot.modelExport
+            snapshot.copy(modelExport = export.copy(dataLayer = export.dataLayer.copy(databases = export.dataLayer.databases.map { db ->
+               db.copy(schemas = db.schemas.map { schema ->
+                  schema.copy(tables = schema.tables.map { table ->
+                     table.copy(columns = table.columns.map { if (it.name == "customer_id") it.copy(name = "CustomerId") else it })
+                  })
+               })
+            })))
+         }
+         AutoOntologyTaxiGenerator(profile()).generate(mixedCase).compile().service("shop.ontology.bindings.shop.ShopDatabase")
+            .operation("revenueFor").annotations.single().parameters["sql"] shouldBe
+            "SELECT \"CustomerId\", SUM(total) AS revenue FROM sales.orders WHERE \"CustomerId\" = :key AND (status = 'paid') GROUP BY \"CustomerId\" "
+      }
+
+      it("publishes a metric only against its own database, though another has a table of the same name") {
+         val warehouse = AoDatabase("db-warehouse", "postgres", listOf(AoSchema("sales", "warehouse", listOf(
+            AoTable("t-w-orders", "orders", columns = listOf(AoColumn("c-w-id", "order_id", "bigint", isNullable = false, isUnique = true), AoColumn("c-w-total", "total", "numeric")))
+         ))))
+         val doc = AutoOntologyTaxiGenerator(profile()).generate(shopSnapshot(extraDatabase = warehouse)).compile()
+         doc.service("shop.ontology.bindings.shop.ShopDatabase").operations.map { it.name } shouldContainExactly listOf("revenueFor")
+         doc.service("shop.ontology.bindings.warehouse.WarehouseDatabase").operations shouldHaveSize 0
+      }
+
+      it("names each model a term covers apart, however many tables it covers") {
+         val base = shopSnapshot()
+         fun copyOfCustomers(schema: String) = AoSchema(schema, "shop", listOf(AoTable("t-$schema-customers", "customers", columns = listOf(
+            AoColumn("c-$schema-id", "id", "integer", isNullable = false, isUnique = true)
+         ))))
+         val db = base.modelExport.dataLayer.databases.single()
+         val snapshot = base.copy(
+            terms = base.terms.map { term ->
+               if (term.name != "Customer") term
+               else term.copy(detail = AoTermDetail(term.detail!!.tables + AoTableRef("t-archive-customers") + AoTableRef("t-legacy-customers")))
+            },
+            modelExport = base.modelExport.copy(dataLayer = base.modelExport.dataLayer.copy(
+               databases = listOf(db.copy(schemas = db.schemas + copyOfCustomers("archive") + copyOfCustomers("legacy")))
+            ))
+         )
+         val customerKeys = profile("""identities: [{ type: CustomerKey, inherits: Int, columns: [shop.sales.customers.id, shop.archive.customers.id, shop.legacy.customers.id] }]""")
+         val models = AutoOntologyTaxiGenerator(customerKeys).generate(snapshot).compile().types
+            .map { it.qualifiedName }.filter { it.startsWith("shop.ontology.bindings.shop.Customer") }
+         models shouldContainExactlyInAnyOrder listOf(
+            "shop.ontology.bindings.shop.Customer", "shop.ontology.bindings.shop.CustomerCustomers", "shop.ontology.bindings.shop.CustomerSalesCustomers"
+         )
+      }
+
       it("publishes a metric at its grain") {
          val operation = doc.service("shop.ontology.bindings.shop.ShopDatabase").operation("revenueFor")
          operation.parameters.single().type.qualifiedName shouldBe "shop.ontology.CustomerID"
@@ -144,6 +193,8 @@ class AutoOntologyTaxiGeneratorSpec : DescribeSpec({
       it("puts them in one package when asked, and says it can't go on TaxiHub") {
          val result = AutoOntologyTaxiGenerator(profile("packaging: single")).generate(shopSnapshot())
          result.packages.map { it.name } shouldContainExactly listOf(AutoOntologyAnnotations.PACKAGE, "shop/ontology")
+         result.packages.last().dependencies shouldBe mapOf(AutoOntologyAnnotations.PACKAGE to AutoOntologyAnnotations.VERSION)
+         result.packages.last().taxiConf shouldContain "name: shop/ontology"
          result.packages.last().sources.keys.toList() shouldContainExactly listOf("shop.ontology.taxi", "shop.ontology.bindings.shop.taxi")
          result.messages.single { it.level == Level.INFO && it.message.contains("TaxiHub") }
          result.compile()
@@ -172,7 +223,8 @@ class AutoOntologyTaxiGeneratorSpec : DescribeSpec({
       withData(
          nameFn = { "warns, and doesn't publish, a metric that ${it.first}" },
          listOf(
-            "it can't parse" to "SELECT SUM(total) AS revenue FROM sales.orders JOIN sales.customers ON true",
+            "doesn't parse" to "SELEKT SUM(total) AS revenue FROM sales.orders",
+            "joins tables" to "SELECT SUM(total) AS revenue FROM sales.orders JOIN sales.customers ON true",
             "reads a table that isn't catalogued" to "SELECT SUM(x) AS revenue FROM elsewhere.things",
          )
       ) { (_, sql) ->
@@ -184,7 +236,9 @@ class AutoOntologyTaxiGeneratorSpec : DescribeSpec({
       it("leaves out skipped databases") {
          val questions = AoDatabase("db-q", "duckdb", listOf(AoSchema("questions", "orbital", listOf(AoTable("t-q", "q", columns = listOf(AoColumn("c-q", "x", "text")))))))
          val result = AutoOntologyTaxiGenerator(profile("skipDatabases: [orbital]")).generate(shopSnapshot(extraDatabase = questions))
-         result.compile().types.map { it.qualifiedName }.filter { it.startsWith("shop.") && ("orbital" in it || it.endsWith("QX")) } shouldHaveSize 0
+         val doc = result.compile()
+         doc.types.map { it.qualifiedName }.filter { it.startsWith("shop.") } shouldContainExactlyInAnyOrder
+            AutoOntologyTaxiGenerator(profile()).generate(shopSnapshot()).compile().types.map { it.qualifiedName }.filter { it.startsWith("shop.") }
       }
    }
 })

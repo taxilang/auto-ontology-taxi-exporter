@@ -2,7 +2,7 @@
 
 Exports an NVIDIA Auto Ontology ontology as Taxi packages. The Kotlin rewrite of the spike's `tools/ao2taxi.py`, built
 to ship as a native binary (GraalVM) so users don't need Java. Modelled on taxi-lang's `rdf-to-taxi`
-(`taxi import rdf`): an import profile, a name lock and an import report, so it can later fold into `taxi import`.
+(`taxi import rdf`): a library with an import profile, and a thin command, so it can later fold into `taxi import`.
 
 ## Output
 

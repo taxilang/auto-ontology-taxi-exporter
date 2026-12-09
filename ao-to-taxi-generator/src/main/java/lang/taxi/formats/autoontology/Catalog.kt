@@ -4,7 +4,7 @@ package lang.taxi.formats.autoontology
  * The tables and columns in Auto Ontology's model export, addressed as `database.schema.table.column`.
  */
 internal class Catalog(export: AoModelExport, skipDatabases: Set<String>) {
-   data class CatalogTable(val key: String, val database: String, val schema: String, val table: AoTable)
+   data class CatalogTable(val key: String, val database: String, val schema: String, val table: AoTable, val dialect: String?)
    data class CatalogColumn(val key: String, val table: CatalogTable, val column: AoColumn)
 
    val tables: Map<String, CatalogTable>
@@ -26,7 +26,7 @@ internal class Catalog(export: AoModelExport, skipDatabases: Set<String>) {
             val databaseName = schema.databaseName ?: database.id
             if (databaseName in skipDatabases) return@forEach
             schema.tables.forEach { table ->
-               val catalogTable = CatalogTable("$databaseName.${schema.name}.${table.name}", databaseName, schema.name, table)
+               val catalogTable = CatalogTable("$databaseName.${schema.name}.${table.name}", databaseName, schema.name, table, database.dialect)
                tables[catalogTable.key] = catalogTable
                table.columns.forEach { column ->
                   columns["${catalogTable.key}.${column.name}"] = CatalogColumn("${catalogTable.key}.${column.name}", catalogTable, column)

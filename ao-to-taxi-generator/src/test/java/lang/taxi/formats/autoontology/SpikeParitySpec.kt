@@ -56,6 +56,8 @@ class SpikeParitySpec : DescribeSpec({
          val attributeIds = { doc: TaxiDocument, concept: String ->
             acme(doc).flatMap { t -> t.annotations.filter { it.qualifiedName == concept }.map { "${t.qualifiedName} ${it.parameters["attributeId"]}" } }
          }
+         // The spike kept only the first attribute behind a shared type (eg CustomerId); this keeps them all, so the
+         // spike's are a subset
          attributeIds(generated, AutoOntologyAnnotations.CONCEPT) shouldContainAll attributeIds(spike, "ao.Concept")
       }
 

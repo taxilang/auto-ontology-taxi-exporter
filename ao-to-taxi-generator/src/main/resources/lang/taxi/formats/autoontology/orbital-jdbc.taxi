@@ -1,6 +1,6 @@
 // The declarations of Orbital's JDBC connector annotations, copied from Orbital's
-// connectors/jdbc-connector/.../JdbcConnectorTaxi.kt so generated bindings can be compiled in tests
-// without Orbital. Keep in step with that file.
+// connectors/jdbc-connector/.../JdbcConnectorTaxi.kt so the generated bindings can be
+// compiled without Orbital. Keep in step with that file.
 namespace com.orbitalhq.jdbc {
    type ConnectionName inherits String
    type DeleteCount inherits Int

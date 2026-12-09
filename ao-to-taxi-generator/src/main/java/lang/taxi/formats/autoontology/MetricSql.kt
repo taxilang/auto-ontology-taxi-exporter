@@ -26,9 +26,9 @@ sealed interface MetricSql {
        * The metric for one value of [grainColumn], passed as the `:key` parameter:
        * `SELECT cust_no, SUM(amount_usd) AS revenue FROM billing.invoices WHERE cust_no = :key AND (status_cd = 'P') GROUP BY cust_no`.
        */
-      fun atGrain(grainColumn: String): String {
+      fun atGrain(grainColumn: String, dialect: String? = null): String {
          val select = CCJSqlParserUtil.parse(sql) as PlainSelect
-         val grain = Column(grainColumn)
+         val grain = Column(quoteIdentifier(grainColumn, dialect))
          select.selectItems.add(0, SelectItem.from(grain))
          val keyMatches = EqualsTo(grain, JdbcNamedParameter(KEY_PARAMETER))
          select.where = select.where?.let { AndExpression(keyMatches, ParenthesedExpressionList(it)) } ?: keyMatches
@@ -39,8 +39,19 @@ sealed interface MetricSql {
 
    data class Unsupported(val reason: String) : MetricSql
 
+   /**
+    * A column name as the database needs it written: as is when it's lower case (which every database reads as
+    * written), else quoted, so `CustNo` isn't read as `custno`.
+    */
+   fun quoteIdentifier(name: String, dialect: String?): String = when {
+      PLAIN_IDENTIFIER.matches(name) -> name
+      dialect?.lowercase() in setOf("mysql", "mariadb") -> "`${name.replace("`", "``")}`"
+      else -> "\"${name.replace("\"", "\"\"")}\""
+   }
+
    companion object {
       const val KEY_PARAMETER = "key"
+      private val PLAIN_IDENTIFIER = Regex("[a-z_][a-z0-9_]*")
 
       fun parse(sql: String): MetricSql {
          val statement = try {

@@ -8,7 +8,10 @@ import java.nio.file.Path
 import kotlin.io.path.extension
 import kotlin.io.path.readText
 
-/** The spike repo this module sits in: its evidence/ snapshots and packages/ are the test fixtures. */
+/**
+ * The spike repo this module sits in: its evidence/ snapshots and packages/ are the test fixtures. Relative to the
+ * module directory, which Maven (and IntelliJ, by default) runs tests from.
+ */
 val spikeRoot: Path = Path.of("../..")
 
 fun spikeSnapshot(name: String): AutoOntologySnapshot = AutoOntologySnapshot.read(spikeRoot.resolve("evidence").resolve(name))
@@ -24,7 +27,7 @@ fun resource(name: String): String = object {}.javaClass.getResource("/$name")!!
 fun acmeProfile(): ImportProfile = ImportProfile.parse(resource("acme-profile.conf"))
 
 /** Orbital's JDBC annotations, so generated bindings compile without Orbital. */
-fun orbitalJdbcStub(): String = resource("stubs/orbital-jdbc.taxi")
+fun orbitalJdbcStub(): String = resource("lang/taxi/formats/autoontology/orbital-jdbc.taxi")
 
 fun compileOrFail(sources: List<String>): TaxiDocument {
    val (errors, doc) = Compiler.forStrings(sources).compileWithMessages()
