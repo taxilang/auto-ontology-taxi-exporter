@@ -25,8 +25,8 @@ Needs Taxi `1.75.0-SNAPSHOT`, for the SchemaWriter fixes from taxi-lang!735. Mav
 `repo.orbitalhq.com/snapshot`, which taxi-lang's `develop` builds publish to.
 
 CI (`.gitlab-ci.yml` at the repo root) runs `verify` on every MR, and builds the native binary for Linux and runs the
-smoke tests against it. The macOS build runs on `main`, and by hand on MRs. Each native job keeps its binary as a
-job artifact.
+smoke tests against it, keeping the binary as a job artifact. There is no macOS build yet: GitLab's hosted macOS
+runners aren't available to the vyne group.
 
 ## Use
 
