@@ -81,7 +81,7 @@ class SpikeParitySpec : DescribeSpec({
          models(generated) shouldBe models(spike)
       }
 
-      it("exposes the same table operations and the same metric SQL") {
+      it("exposes the same table operations and the same SQL attribute queries") {
          val services = { doc: TaxiDocument ->
             doc.services.filter { it.qualifiedName.startsWith("acme.") }.associate { service ->
                service.qualifiedName to service.members.map { member ->

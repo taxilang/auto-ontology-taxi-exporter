@@ -10,7 +10,7 @@ to ship as a native binary (GraalVM) so users don't need Java. Modelled on taxi-
 | --- | --- | --- |
 | annotations | `lang.taxi.formats.autoontology`: `Concept`, `Draft`, `Uncatalogued` | yes, published once and depended on |
 | vocabulary | semantic types and enums | yes |
-| bindings | `@Table` models, `@DatabaseService` services, metrics as `@SqlQuery` operations | no: uses Orbital's JDBC annotations |
+| bindings | `@Table` models, `@DatabaseService` services, SQL attributes as `@SqlQuery` operations | no: uses Orbital's JDBC annotations |
 
 `packaging: split` (default) writes vocabulary and bindings as two packages, bindings depending on vocabulary;
 `packaging: single` writes them as one, which then can't go on TaxiHub (the report says so).
@@ -40,7 +40,7 @@ java -jar ao-to-taxi-cli/target/ao-to-taxi.jar \
 It writes one directory per package (`taxi.conf` and `src/`), replacing a previous export of the same package so
 nothing dropped from Auto Ontology is left behind; it won't touch a directory holding anything else. Review the diff
 and commit it: a renamed column in the source database removes a type, which is a breaking change someone should
-approve. Warnings (metrics it couldn't publish) and notes (keys it inferred) go to stderr.
+approve. Warnings (SQL attributes it couldn't publish) and notes (keys it inferred) go to stderr.
 
 `--url` is the address people open Auto Ontology at in a browser: its web front end checks the `x-api-key` token,
 not the API server behind it.
@@ -76,7 +76,7 @@ result.messages   // warnings and notes
 ```
 
 The profile holds what Auto Ontology has no field for (the spike's `bindings/crosswalk.json`): shared identities,
-pinned names, code lists and their mappings, each metric's grain, the Orbital connection per database, and the
+pinned names, code lists and their mappings, the key each SQL attribute is looked up by, the Orbital connection per database, and the
 packaging. See `ImportProfile` for every setting, and `src/test/resources/acme-profile.conf` for the spike's crosswalk
 written as one.
 
@@ -87,7 +87,7 @@ and asks for a `pinned` name or an `identities` entry.
 
 `SpikeParitySpec` generates from the spike's last snapshot with its crosswalk and checks the result says what the
 Python exporter's committed packages say (types, base types, drafts, enums and synonyms, models, keys, table
-operations, metric SQL), and that the spike's hand-written `acme-sources` and `acme-questions` still compile against
+operations, SQL attribute queries), and that the spike's hand-written `acme-sources` and `acme-questions` still compile against
 it. `CliSpec` runs the command against a stand-in for Auto Ontology's API serving that snapshot, and `CliSmokeIT`
 runs the built jar (and native binary, with `-Pnative`) as a process against the same stand-in. `./mvnw verify`
 fails below 90% line coverage.
@@ -107,4 +107,4 @@ Three gaps were found against Taxi 1.74.0; all are fixed, and the spec now passe
 2. **Multi-line docs gained indentation** on every round trip. Already fixed on taxi-lang `develop`.
 3. **Annotation strings weren't quoted for their content**, so a value holding `"` was written as invalid Taxi. Taxi
    strings don't process backslash escapes; SchemaWriter now picks `"`, `'` or `"""` from the content (taxi-lang
-   branch above). Metric SQL needs this.
+   branch above). SQL attribute queries need this.

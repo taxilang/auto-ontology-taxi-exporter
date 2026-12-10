@@ -65,7 +65,7 @@ data class AoColumnAttribute(
 
 data class AoColumnRef(val id: String)
 
-/** A metric: a SQL query a person wrote or reviewed, returning one aggregate value. */
+/** A SQL attribute: a SQL query a person wrote or reviewed, returning one aggregate value. */
 data class AoSqlAttribute(
    val id: String,
    /** Optional in Auto Ontology's API: without one, the id stands in. */

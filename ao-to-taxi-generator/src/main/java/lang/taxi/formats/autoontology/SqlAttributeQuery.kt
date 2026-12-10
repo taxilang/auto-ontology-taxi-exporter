@@ -14,30 +14,31 @@ import net.sf.jsqlparser.statement.select.PlainSelect
 import net.sf.jsqlparser.statement.select.SelectItem
 
 /**
- * An Auto Ontology metric: one aggregate over a whole table, eg
+ * The SQL of an Auto Ontology SQL attribute: one aggregate over a whole table, eg
  * `SELECT SUM(amount_usd) AS revenue FROM billing.invoices WHERE status_cd = 'P'`.
  *
- * Orbital finds a metric by the type of its grain, so the exporter publishes it one value per grain (see [Parsed.atGrain]).
+ * Orbital finds an operation by the types of its inputs, so the exporter publishes a SQL attribute as one value per
+ * key: the value of a column it's looked up by (see [Parsed.forKey]).
  */
-sealed interface MetricSql {
-   /** [table] is the table as the SQL names it (eg `billing.invoices`), [alias] the name of the metric's value. */
-   class Parsed internal constructor(private val sql: String, val table: String, val alias: String) : MetricSql {
+sealed interface SqlAttributeQuery {
+   /** [table] is the table as the SQL names it (eg `billing.invoices`), [alias] the name of the SQL attribute's value. */
+   class Parsed internal constructor(private val sql: String, val table: String, val alias: String) : SqlAttributeQuery {
       /**
-       * The metric for one value of [grainColumn], passed as the `:key` parameter:
+       * The SQL attribute for one value of [keyColumn], passed as the `:key` parameter:
        * `SELECT cust_no, SUM(amount_usd) AS revenue FROM billing.invoices WHERE cust_no = :key AND (status_cd = 'P') GROUP BY cust_no`.
        */
-      fun atGrain(grainColumn: String, dialect: String? = null): String {
+      fun forKey(keyColumn: String, dialect: String? = null): String {
          val select = CCJSqlParserUtil.parse(sql) as PlainSelect
-         val grain = Column(quoteIdentifier(grainColumn, dialect))
-         select.selectItems.add(0, SelectItem.from(grain))
-         val keyMatches = EqualsTo(grain, JdbcNamedParameter(KEY_PARAMETER))
+         val key = Column(quoteIdentifier(keyColumn, dialect))
+         select.selectItems.add(0, SelectItem.from(key))
+         val keyMatches = EqualsTo(key, JdbcNamedParameter(KEY_PARAMETER))
          select.where = select.where?.let { AndExpression(keyMatches, ParenthesedExpressionList(it)) } ?: keyMatches
-         select.setGroupByElement(GroupByElement().withGroupByExpressions(ExpressionList(grain)))
+         select.setGroupByElement(GroupByElement().withGroupByExpressions(ExpressionList(key)))
          return select.toString()
       }
    }
 
-   data class Unsupported(val reason: String) : MetricSql
+   data class Unsupported(val reason: String) : SqlAttributeQuery
 
    /**
     * A column name as the database needs it written: as is when it's lower case (which every database reads as
@@ -53,7 +54,7 @@ sealed interface MetricSql {
       const val KEY_PARAMETER = "key"
       private val PLAIN_IDENTIFIER = Regex("[a-z_][a-z0-9_]*")
 
-      fun parse(sql: String): MetricSql {
+      fun parse(sql: String): SqlAttributeQuery {
          val statement = try {
             CCJSqlParserUtil.parse(sql)
          } catch (e: JSQLParserException) {

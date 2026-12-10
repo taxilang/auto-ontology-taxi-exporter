@@ -41,8 +41,11 @@ data class ImportProfile(
    /** Type names chosen by a person for columns, in place of the generated ones. */
    val pinned: Map<String, String> = emptyMap(),
    val codeLists: List<CodeList> = emptyList(),
-   /** The grain each metric (by its Auto Ontology name) is published at: the type of the column it's grouped by. */
-   val metricGrains: Map<String, String> = emptyMap(),
+   /**
+    * The key each SQL attribute (by its Auto Ontology name) is published for: the type of the column it's looked up
+    * and grouped by. Without one, it's published for its table's primary key.
+    */
+   val sqlAttributeKeys: Map<String, String> = emptyMap(),
 ) {
    val bindingsNamespaceOrDefault: String get() = bindingsNamespace ?: "$namespace.bindings"
 

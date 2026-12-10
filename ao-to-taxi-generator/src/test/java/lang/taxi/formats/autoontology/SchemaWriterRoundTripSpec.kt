@@ -91,7 +91,7 @@ class SchemaWriterRoundTripSpec : DescribeSpec({
    }
 
    describe("annotation arguments that contain quotes") {
-      // Metric SQL routinely holds both kinds of quote: "Billing".invoices WHERE status = 'P'. The Python spike's q()
+      // SQL attribute queries routinely holds both kinds of quote: "Billing".invoices WHERE status = 'P'. The Python spike's q()
       // turned double quotes into single ones, silently changing the SQL.
       //
       // Taxi string literals don't process backslash escapes (Literals.stringLiteralValue strips the quotes and keeps

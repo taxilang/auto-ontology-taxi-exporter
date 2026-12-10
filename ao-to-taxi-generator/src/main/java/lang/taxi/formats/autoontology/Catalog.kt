@@ -52,7 +52,7 @@ internal class Catalog(export: AoModelExport, skipDatabases: Set<String>) {
 
    fun tablesIn(database: String): List<CatalogTable> = tables.values.filter { it.database == database }
 
-   /** The table a metric's SQL names (`schema.table` or `table`) in [database], if exactly one matches. */
+   /** The table a SQL attribute's SQL names (`schema.table` or `table`) in [database], if exactly one matches. */
    fun findTable(database: String, sqlName: String): CatalogTable? =
       tablesIn(database).filter { "${it.schema}.${it.table.name}" == sqlName || it.table.name == sqlName }.singleOrNull()
 

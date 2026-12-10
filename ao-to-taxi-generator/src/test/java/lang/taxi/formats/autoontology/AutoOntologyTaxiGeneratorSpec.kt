@@ -18,7 +18,7 @@ import lang.taxi.types.PrimitiveType
  */
 private fun shopSnapshot(
    orderAttributeName: String = "Customer",
-   metricSql: String = "SELECT SUM(total) AS revenue FROM sales.orders WHERE status = 'paid'",
+   sqlAttributeSql: String = "SELECT SUM(total) AS revenue FROM sales.orders WHERE status = 'paid'",
    extraDatabase: AoDatabase? = null
 ): AutoOntologySnapshot {
    val customers = AoTable(
@@ -51,7 +51,7 @@ private fun shopSnapshot(
          AoColumnAttribute("a-order-customer", orderAttributeName, certified = true, primaryColumn = AoColumnRef("c-order-customer")),
          AoColumnAttribute("a-order-total", "Total", certified = true, primaryColumn = AoColumnRef("c-order-total")),
       ),
-      sqlAttributes = listOf(AoSqlAttribute("m-revenue", "Revenue", "Paid order totals.", certified = true, sql = metricSql))
+      sqlAttributes = listOf(AoSqlAttribute("m-revenue", "Revenue", "Paid order totals.", certified = true, sql = sqlAttributeSql))
    )
    return AutoOntologySnapshot(
       source = "http://ao.test", takenAt = "2026-12-09T00:00:00Z", terms = listOf(customer, order),
@@ -68,7 +68,7 @@ private fun profile(extra: String = "") = ImportProfile.parse(
    """
    namespace: shop.ontology
    packages { vocabulary { name: "shop/ontology", version: "1.0.0" } }
-   metricGrains { Revenue: CustomerID }
+   sqlAttributeKeys { Revenue: CustomerID }
    $extra
    """.trimIndent()
 )
@@ -112,7 +112,7 @@ class AutoOntologyTaxiGeneratorSpec : DescribeSpec({
          doc.objectType("shop.ontology.OrdersPlacedAt").basePrimitive shouldBe PrimitiveType.INSTANT
       }
 
-      it("writes a metric as a Decimal type") {
+      it("writes a SQL attribute as a Decimal type") {
          doc.objectType("shop.ontology.Revenue").basePrimitive shouldBe PrimitiveType.DECIMAL
       }
    }
@@ -132,13 +132,13 @@ class AutoOntologyTaxiGeneratorSpec : DescribeSpec({
          doc.objectType("shop.ontology.bindings.shop.Order").field("order-note").type.qualifiedName shouldBe "shop.ontology.OrdersOrderNote"
       }
 
-      it("warns when a metric's grain isn't a column of its table, and falls back to the table's key") {
-         val result = AutoOntologyTaxiGenerator(profile().copy(metricGrains = mapOf("Revenue" to "NoSuchType"))).generate(shopSnapshot())
-         result.messages.single { it.level == Level.WARN }.message shouldContain "grain NoSuchType"
+      it("warns when a SQL attribute's key type isn't a column of its table, and falls back to the table's primary key") {
+         val result = AutoOntologyTaxiGenerator(profile().copy(sqlAttributeKeys = mapOf("Revenue" to "NoSuchType"))).generate(shopSnapshot())
+         result.messages.single { it.level == Level.WARN }.message shouldContain "key type NoSuchType"
          result.compile().service("shop.ontology.bindings.shop.ShopDatabase").operation("revenueFor").parameters.single().type.qualifiedName shouldBe "shop.ontology.OrderID"
       }
 
-      it("quotes a grain column that isn't lower case, so the database doesn't fold it") {
+      it("quotes a key column that isn't lower case, so the database doesn't fold it") {
          val mixedCase = shopSnapshot().let { snapshot ->
             val export = snapshot.modelExport
             snapshot.copy(modelExport = export.copy(dataLayer = export.dataLayer.copy(databases = export.dataLayer.databases.map { db ->
@@ -154,7 +154,7 @@ class AutoOntologyTaxiGeneratorSpec : DescribeSpec({
             "SELECT \"CustomerId\", SUM(total) AS revenue FROM sales.orders WHERE \"CustomerId\" = :key AND (status = 'paid') GROUP BY \"CustomerId\" "
       }
 
-      it("publishes a metric only against its own database, though another has a table of the same name") {
+      it("publishes a SQL attribute only against its own database, though another has a table of the same name") {
          val warehouse = AoDatabase("db-warehouse", "postgres", listOf(AoSchema("sales", "warehouse", listOf(
             AoTable("t-w-orders", "orders", columns = listOf(AoColumn("c-w-id", "order_id", "bigint", isNullable = false, isUnique = true), AoColumn("c-w-total", "total", "numeric")))
          ))))
@@ -186,7 +186,7 @@ class AutoOntologyTaxiGeneratorSpec : DescribeSpec({
          )
       }
 
-      it("publishes a metric at its grain") {
+      it("publishes a SQL attribute for its key") {
          val operation = doc.service("shop.ontology.bindings.shop.ShopDatabase").operation("revenueFor")
          operation.parameters.single().type.qualifiedName shouldBe "shop.ontology.CustomerID"
          operation.annotations.single().parameters["sql"] shouldBe
@@ -232,15 +232,15 @@ class AutoOntologyTaxiGeneratorSpec : DescribeSpec({
       }
 
       withData(
-         nameFn = { "warns, and doesn't publish, a metric that ${it.first}" },
+         nameFn = { "warns, and doesn't publish, a SQL attribute that ${it.first}" },
          listOf(
             "doesn't parse" to "SELEKT SUM(total) AS revenue FROM sales.orders",
             "joins tables" to "SELECT SUM(total) AS revenue FROM sales.orders JOIN sales.customers ON true",
             "reads a table that isn't catalogued" to "SELECT SUM(x) AS revenue FROM elsewhere.things",
          )
       ) { (_, sql) ->
-         val result = AutoOntologyTaxiGenerator(profile()).generate(shopSnapshot(metricSql = sql))
-         result.messages.filter { it.level == Level.WARN }.map { it.message }.single() shouldContain "Metric 'Revenue' on Order isn't published"
+         val result = AutoOntologyTaxiGenerator(profile()).generate(shopSnapshot(sqlAttributeSql = sql))
+         result.messages.filter { it.level == Level.WARN }.map { it.message }.single() shouldContain "SQL attribute 'Revenue' on Order isn't published"
          result.compile().service("shop.ontology.bindings.shop.ShopDatabase").operations shouldHaveSize 0
       }
 

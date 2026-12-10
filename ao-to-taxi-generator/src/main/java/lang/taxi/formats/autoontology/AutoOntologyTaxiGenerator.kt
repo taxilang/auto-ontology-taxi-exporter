@@ -46,10 +46,10 @@ class AutoOntologyExportException(message: String) : RuntimeException(message)
  * Turns an Auto Ontology snapshot into Taxi packages:
  * - the annotations package ([AutoOntologyAnnotations]);
  * - the vocabulary: a semantic type per column attribute, each recording its Auto Ontology term and certification,
- *   a type per metric, and an enum per code list in the profile. Columns the profile says hold one identity share one
+ *   a type per SQL attribute, and an enum per code list in the profile. Columns the profile says hold one identity share one
  *   type, and a column with a foreign key takes the type of the column it refers to, so joins follow meaning;
  * - the bindings: for each database, a model per table with `@Table`, a `@DatabaseService` with a `table` operation
- *   per table, and an `@SqlQuery` operation per metric at its grain. They use Orbital's JDBC annotations.
+ *   per table, and an `@SqlQuery` operation per SQL attribute, looked up by its key. They use Orbital's JDBC annotations.
  *
  * Vocabulary and bindings are two packages, or one, as the profile's [ImportProfile.packaging] says.
  */
@@ -101,14 +101,14 @@ class AutoOntologyTaxiGenerator(private val profile: ImportProfile) {
          catalog.columns.keys.forEach { columnType[it] = resolveType(it, mutableSetOf()) }
          checkForCollisions()
          buildSemanticTypes()
-         val metrics = buildMetricTypes()
+         val sqlAttributes = buildSqlAttributeTypes()
          buildEnums()
 
          val vocabularySources = write(TaxiDocument(vocabulary.values.sortedBy { it.qualifiedName }.toSet(), emptySet()))
-         val bindingSources = catalog.databases.flatMap { database -> write(bindings(database, metrics)).toList() }.toMap()
+         val bindingSources = catalog.databases.flatMap { database -> write(bindings(database, sqlAttributes)).toList() }.toMap()
          validate("vocabulary", vocabularySources.values)
          validate("bindings", vocabularySources.values + bindingSources.values + ORBITAL_JDBC_DECLARATIONS)
-         reportUnpublishedMetrics(metrics)
+         reportUnpublishedSqlAttributes(sqlAttributes)
          return ExportResult(packages(vocabularySources, bindingSources), messages)
       }
 
@@ -172,14 +172,14 @@ class AutoOntologyTaxiGenerator(private val profile: ImportProfile) {
          }
       }
 
-      /** [databases]: where the metric's table can be: the database Auto Ontology names, else those of its term's tables. */
-      private data class Metric(val term: AoTerm, val attribute: AoSqlAttribute, val typeName: String, val sql: MetricSql, val databases: Set<String>)
+      /** [databases]: where the SQL attribute's table can be: the database Auto Ontology names, else those of its term's tables. */
+      private data class SqlAttribute(val term: AoTerm, val attribute: AoSqlAttribute, val typeName: String, val sql: SqlAttributeQuery, val databases: Set<String>)
 
-      private fun buildMetricTypes(): List<Metric> = terms.flatMap { term ->
+      private fun buildSqlAttributeTypes(): List<SqlAttribute> = terms.flatMap { term ->
          term.sqlAttributes.mapNotNull { attribute ->
             val query = attribute.query ?: return@mapNotNull null
             val name = listOf(pascal(attribute.name), pascal(term.name) + pascal(attribute.name)).firstOrNull { it !in vocabulary && it !in enumNames }
-               ?: throw AutoOntologyExportException("Metric '${attribute.name}' on ${term.name} would be named ${pascal(attribute.name)} or ${pascal(term.name)}${pascal(attribute.name)}, and both are taken")
+               ?: throw AutoOntologyExportException("SQL attribute '${attribute.name}' on ${term.name} would be named ${pascal(attribute.name)} or ${pascal(term.name)}${pascal(attribute.name)}, and both are taken")
             vocabulary[name] = semanticType(
                name, PrimitiveType.DECIMAL, attribute.description,
                listOfNotNull(
@@ -189,7 +189,7 @@ class AutoOntologyTaxiGenerator(private val profile: ImportProfile) {
             )
             val databases = attribute.databaseName?.let { setOf(it) }
                ?: term.detail?.tables.orEmpty().mapNotNull { catalog.tableKeyById[it.id] }.map { catalog.tables.getValue(it).database }.toSet()
-            Metric(term, attribute, name, MetricSql.parse(query), databases)
+            SqlAttribute(term, attribute, name, SqlAttributeQuery.parse(query), databases)
          }
       }
 
@@ -219,7 +219,7 @@ class AutoOntologyTaxiGenerator(private val profile: ImportProfile) {
 
       // ---------------------------------------------------------------- bindings
 
-      private fun bindings(database: String, metrics: List<Metric>): TaxiDocument {
+      private fun bindings(database: String, sqlAttributes: List<SqlAttribute>): TaxiDocument {
          val namespace = "${profile.bindingsNamespaceOrDefault}.${identifier(database).lowercase()}"
          val connection = profile.connections[database] ?: database
          val models = mutableListOf<ObjectType>()
@@ -248,12 +248,12 @@ class AutoOntologyTaxiGenerator(private val profile: ImportProfile) {
             models += model
             members += TableMember(table.table.name, emptyList(), ArrayType.of(model), listOf(CompilationUnit.unspecified()))
          }
-         metrics.forEach { metric ->
-            val sql = metric.sql as? MetricSql.Parsed ?: return@forEach
-            if (database !in metric.databases) return@forEach
+         sqlAttributes.forEach { sqlAttribute ->
+            val sql = sqlAttribute.sql as? SqlAttributeQuery.Parsed ?: return@forEach
+            if (database !in sqlAttribute.databases) return@forEach
             val table = catalog.findTable(database, sql.table) ?: return@forEach
-            publishedMetrics += metric.attribute.id
-            metricOperation(metric, sql, table, namespace)?.let { (resultModel, operation) ->
+            publishedSqlAttributes += sqlAttribute.attribute.id
+            sqlAttributeOperation(sqlAttribute, sql, table, namespace)?.let { (resultModel, operation) ->
                models += resultModel
                members += operation
             }
@@ -266,33 +266,33 @@ class AutoOntologyTaxiGenerator(private val profile: ImportProfile) {
          return TaxiDocument(models.toSet(), setOf(service))
       }
 
-      private val publishedMetrics = mutableSetOf<String>()
+      private val publishedSqlAttributes = mutableSetOf<String>()
 
-      private fun metricOperation(metric: Metric, sql: MetricSql.Parsed, table: Catalog.CatalogTable, namespace: String): Pair<ObjectType, Operation>? {
-         val grainType = profile.metricGrains[metric.attribute.name]
-         val grainOfType = grainType?.let { type -> table.table.columns.firstOrNull { columnType["${table.key}.${it.name}"] == type }?.name }
-         val grainColumn = grainOfType ?: catalog.primaryKey(table.table).firstOrNull()
-         if (grainType != null && grainOfType == null) {
-            warn("Metric '${metric.attribute.name}': ${table.key} has no column of its grain $grainType" + (grainColumn?.let { "; published at its key, $it, instead" } ?: ""))
+      private fun sqlAttributeOperation(sqlAttribute: SqlAttribute, sql: SqlAttributeQuery.Parsed, table: Catalog.CatalogTable, namespace: String): Pair<ObjectType, Operation>? {
+         val keyTypeName = profile.sqlAttributeKeys[sqlAttribute.attribute.name]
+         val keyColumnOfType = keyTypeName?.let { type -> table.table.columns.firstOrNull { columnType["${table.key}.${it.name}"] == type }?.name }
+         val keyColumn = keyColumnOfType ?: catalog.primaryKey(table.table).firstOrNull()
+         if (keyTypeName != null && keyColumnOfType == null) {
+            warn("SQL attribute '${sqlAttribute.attribute.name}': ${table.key} has no column of its key type $keyTypeName" + (keyColumn?.let { "; published at its key, $it, instead" } ?: ""))
          }
-         if (grainColumn == null) {
-            warn("Metric '${metric.attribute.name}': ${table.key} has no key, and the profile gives no grain; not published")
+         if (keyColumn == null) {
+            warn("SQL attribute '${sqlAttribute.attribute.name}': ${table.key} has no primary key, and the profile gives no key; not published")
             return null
          }
-         val grain = vocabularyType(columnType.getValue("${table.key}.$grainColumn"))
+         val keyType = vocabularyType(columnType.getValue("${table.key}.$keyColumn"))
          val resultModel = model(
-            "$namespace.${metric.typeName}By${pascal(grainColumn)}",
+            "$namespace.${sqlAttribute.typeName}By${pascal(keyColumn)}",
             listOf(
-               Field(grainColumn, grain, compilationUnit = CompilationUnit.unspecified()),
-               Field(sql.alias, vocabularyType(metric.typeName), nullable = true, compilationUnit = CompilationUnit.unspecified())
+               Field(keyColumn, keyType, compilationUnit = CompilationUnit.unspecified()),
+               Field(sql.alias, vocabularyType(sqlAttribute.typeName), nullable = true, compilationUnit = CompilationUnit.unspecified())
             ),
-            metric.attribute.description,
+            sqlAttribute.attribute.description,
             emptyList()
          )
          val operation = Operation(
-            name = metric.typeName.replaceFirstChar { it.lowercase() } + "For",
-            annotations = listOf(Annotation(ORBITAL_SQL_QUERY, mapOf("sql" to taxiWritable(sql.atGrain(grainColumn, table.dialect))))),
-            parameters = listOf(Parameter(emptyList(), grain, MetricSql.KEY_PARAMETER, emptyList())),
+            name = sqlAttribute.typeName.replaceFirstChar { it.lowercase() } + "For",
+            annotations = listOf(Annotation(ORBITAL_SQL_QUERY, mapOf("sql" to taxiWritable(sql.forKey(keyColumn, table.dialect))))),
+            parameters = listOf(Parameter(emptyList(), keyType, SqlAttributeQuery.KEY_PARAMETER, emptyList())),
             returnType = resultModel,
             compilationUnits = listOf(CompilationUnit.unspecified())
          )
@@ -305,13 +305,13 @@ class AutoOntologyTaxiGenerator(private val profile: ImportProfile) {
        */
       private fun taxiWritable(sql: String) = if (sql.endsWith('"')) "$sql " else sql
 
-      private fun reportUnpublishedMetrics(metrics: List<Metric>) {
-         metrics.filter { it.attribute.id !in publishedMetrics }.forEach { metric ->
-            val reason = when (val sql = metric.sql) {
-               is MetricSql.Unsupported -> sql.reason
-               is MetricSql.Parsed -> "its table ${sql.table} isn't in the catalogue"
+      private fun reportUnpublishedSqlAttributes(sqlAttributes: List<SqlAttribute>) {
+         sqlAttributes.filter { it.attribute.id !in publishedSqlAttributes }.forEach { sqlAttribute ->
+            val reason = when (val sql = sqlAttribute.sql) {
+               is SqlAttributeQuery.Unsupported -> sql.reason
+               is SqlAttributeQuery.Parsed -> "its table ${sql.table} isn't in the catalogue"
             }
-            warn("Metric '${metric.attribute.name}' on ${metric.term.name} isn't published as an operation: $reason. Its type ${metric.typeName} is still in the vocabulary.")
+            warn("SQL attribute '${sqlAttribute.attribute.name}' on ${sqlAttribute.term.name} isn't published as an operation: $reason. Its type ${sqlAttribute.typeName} is still in the vocabulary.")
          }
       }
 
