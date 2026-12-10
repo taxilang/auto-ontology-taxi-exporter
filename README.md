@@ -21,12 +21,12 @@ to ship as a native binary (GraalVM) so users don't need Java. Modelled on taxi-
 ./mvnw verify          # Java 21
 ```
 
-Needs Taxi `1.75.0-SNAPSHOT` with the SchemaWriter fixes from taxi-lang branch
-`fix/schema-writer-lenient-quotes-docs`, installed locally until it's released:
+Needs Taxi `1.75.0-SNAPSHOT`, for the SchemaWriter fixes from taxi-lang!735. Maven fetches it from
+`repo.orbitalhq.com/snapshot`, which taxi-lang's `develop` builds publish to.
 
-```bash
-cd taxi-lang && git checkout fix/schema-writer-lenient-quotes-docs && ./mvnw -s mvn-settings.xml install -pl compiler -am -DskipTests
-```
+CI (`.gitlab-ci.yml` at the repo root) runs `verify` on every MR, and builds the native binary for Linux and runs the
+smoke tests against it. The macOS build runs on `main`, and by hand on MRs. Each native job keeps its binary as a
+job artifact.
 
 ## Use
 
@@ -45,11 +45,24 @@ approve. Warnings (metrics it couldn't publish) and notes (keys it inferred) go 
 `--url` is the address people open Auto Ontology at in a browser: its web front end checks the `x-api-key` token,
 not the API server behind it.
 
-`./mvnw -Pnative package` builds `ao-to-taxi-cli/target/ao-to-taxi`, a native binary that needs no Java. **It hasn't
-been built, and won't run yet:** there's no reachability metadata, and jcommander, Jackson's Kotlin data classes and
-the `orbital-jdbc.taxi` resource all need it. Generate it with GraalVM's tracing agent over `CliSpec`, as taxi-cli
-did for its own (`META-INF/native-image`). That repeats taxi-cli's work, which is one argument for adding this to
-`taxi` as a command rather than shipping a second binary.
+`./mvnw -Pnative verify` builds `ao-to-taxi-cli/target/ao-to-taxi`, a native binary that needs no Java, and runs
+the smoke tests (`CliSmokeIT`) against it as well as against the jar. Needs a GraalVM JDK as `JAVA_HOME`.
+
+The native binary can fail where the jar works: jcommander, Jackson's Kotlin data classes and the `orbital-jdbc.taxi`
+resource are all reached by reflection or as resources, which the native build only includes if
+`ao-to-taxi-cli/src/main/resources/META-INF/native-image/org.taxilang/ao-to-taxi-cli/reachability-metadata.json`
+lists them. That file was recorded by GraalVM's tracing agent while the smoke tests ran the jar. When a change
+reaches something new (a new option, a new type Jackson reads), the native smoke tests fail; record it again with:
+
+```bash
+./mvnw install -DskipTests
+cd ao-to-taxi-cli
+rm -rf target/agent && ../mvnw verify -Dao2taxi.agentOutput=$PWD/target/agent    # with GraalVM as JAVA_HOME
+cp target/agent/reachability-metadata.json src/main/resources/META-INF/native-image/org.taxilang/ao-to-taxi-cli/
+```
+
+Every new option gets a smoke test, so the agent sees it. Keeping this metadata repeats work taxi-cli already does,
+which is one argument for adding this to `taxi` as a command rather than shipping a second binary.
 
 It reads Auto Ontology 1.3.0's API: the terms, each term's detail and attributes (the model export leaves out
 certification), and `POST /api/model/export`. Once the export carries certification, the per-term calls can go.
@@ -75,7 +88,8 @@ and asks for a `pinned` name or an `identities` entry.
 `SpikeParitySpec` generates from the spike's last snapshot with its crosswalk and checks the result says what the
 Python exporter's committed packages say (types, base types, drafts, enums and synonyms, models, keys, table
 operations, metric SQL), and that the spike's hand-written `acme-sources` and `acme-questions` still compile against
-it. `CliSpec` runs the command against a stand-in for Auto Ontology's API serving that snapshot. `./mvnw verify`
+it. `CliSpec` runs the command against a stand-in for Auto Ontology's API serving that snapshot, and `CliSmokeIT`
+runs the built jar (and native binary, with `-Pnative`) as a process against the same stand-in. `./mvnw verify`
 fails below 90% line coverage.
 
 ## Status: phase 0 (can Taxi's SchemaWriter write what the spike emits?)

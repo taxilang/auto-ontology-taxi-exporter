@@ -37,6 +37,17 @@
             <enabled>false</enabled>
          </snapshots>
       </repository>
+      <!-- Taxi snapshots, published from taxi-lang's develop branch -->
+      <repository>
+         <id>repo.orbitalhq.com-snapshot</id>
+         <url>https://repo.orbitalhq.com/snapshot</url>
+         <releases>
+            <enabled>false</enabled>
+         </releases>
+         <snapshots>
+            <enabled>true</enabled>
+         </snapshots>
+      </repository>
    </repositories>
 
    <dependencyManagement>

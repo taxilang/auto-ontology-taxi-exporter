@@ -65,6 +65,26 @@
             <groupId>org.jacoco</groupId>
             <artifactId>jacoco-maven-plugin</artifactId>
          </plugin>
+         <!-- Smoke tests (*IT): run the built command as its own process, against target/ao-to-taxi.jar here,
+              and against the native binary too in the native profile -->
+         <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-failsafe-plugin</artifactId>
+            <version>3.2.5</version>
+            <executions>
+               <execution>
+                  <id>smoke-test-jar</id>
+                  <goals>
+                     <goal>integration-test</goal>
+                     <goal>verify</goal>
+                  </goals>
+                  <configuration>
+                     <reportsDirectory>${project.build.directory}/failsafe-reports/jar</reportsDirectory>
+                     <summaryFile>${project.build.directory}/failsafe-reports/jar/failsafe-summary.xml</summaryFile>
+                  </configuration>
+               </execution>
+            </executions>
+         </plugin>
          <!-- target/ao-to-taxi.jar runs on its own: java -jar target/ao-to-taxi.jar -->
          <plugin>
             <groupId>org.apache.maven.plugins</groupId>
@@ -127,6 +147,27 @@
                            <goal>compile-no-fork</goal>
                         </goals>
                         <phase>package</phase>
+                     </execution>
+                  </executions>
+               </plugin>
+               <!-- Runs the smoke tests again, against the native binary -->
+               <plugin>
+                  <groupId>org.apache.maven.plugins</groupId>
+                  <artifactId>maven-failsafe-plugin</artifactId>
+                  <executions>
+                     <execution>
+                        <id>smoke-test-native</id>
+                        <goals>
+                           <goal>integration-test</goal>
+                           <goal>verify</goal>
+                        </goals>
+                        <configuration>
+                           <systemPropertyVariables>
+                              <ao2taxi.executable>${project.build.directory}/ao-to-taxi</ao2taxi.executable>
+                           </systemPropertyVariables>
+                           <reportsDirectory>${project.build.directory}/failsafe-reports/native</reportsDirectory>
+                           <summaryFile>${project.build.directory}/failsafe-reports/native/failsafe-summary.xml</summaryFile>
+                        </configuration>
                      </execution>
                   </executions>
                </plugin>
