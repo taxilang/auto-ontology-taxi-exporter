@@ -26,7 +26,7 @@
       <dependency>
          <groupId>org.jcommander</groupId>
          <artifactId>jcommander</artifactId>
-         <version>2.0</version>
+         <version>3.0</version>
       </dependency>
       <!-- Auto Ontology's model export is YAML -->
       <dependency>
