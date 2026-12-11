@@ -24,7 +24,7 @@ fun packageFiles(packages: List<GeneratedPackage>): Map<String, String> = packag
 
 /** Every file under [dir], by its path relative to it. */
 fun filesUnder(dir: Path): Map<String, String> = Files.walk(dir).use { paths ->
-   paths.filter { Files.isRegularFile(it) }.toList().associate { "${dir.relativize(it)}" to it.readText() }
+   paths.filter { Files.isRegularFile(it) }.toList().associate { dir.relativize(it).joinToString("/") to it.readText() }
 }
 
 fun resource(name: String): String = object {}.javaClass.getResource("/$name")!!.readText()
