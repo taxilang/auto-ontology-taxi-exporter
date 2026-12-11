@@ -16,7 +16,7 @@ import lang.taxi.types.ObjectType
  * the spike's hand-written packages that depend on them still compile.
  */
 class SpikeParitySpec : DescribeSpec({
-   val result = AutoOntologyTaxiGenerator(acmeProfile()).generate(spikeSnapshot("ao-snapshot-3-after-drift-and-route-c.json"))
+   val result = AutoOntologyTaxiGenerator(acmeProfile()).generate(spikeSnapshot())
    val generated = compileOrFail(result.packages.flatMap { it.sources.values } + orbitalJdbcStub())
    val spike = compileOrFail(spikeSources("acme-ontology", "acme-warehouse") + orbitalJdbcStub())
 

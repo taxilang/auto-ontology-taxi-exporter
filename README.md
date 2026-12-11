@@ -1,8 +1,10 @@
-# ao-to-taxi
+# Auto Ontology Taxi exporter
 
-Exports an NVIDIA Auto Ontology ontology as Taxi packages. The Kotlin rewrite of the spike's `tools/ao2taxi.py`, built
-to ship as a native binary (GraalVM) so users don't need Java. Modelled on taxi-lang's `rdf-to-taxi`
-(`taxi import rdf`): a library with an import profile, and a thin command, so it can later fold into `taxi import`.
+Exports an [NVIDIA Auto Ontology](https://github.com/NVIDIA/auto-ontology) ontology as [Taxi](https://taxilang.org)
+packages: semantic types for the business terms Auto Ontology found and people certified, and the bindings
+[Orbital](https://orbitalhq.com) needs to query the databases they came from.
+
+It ships as a command, `ao-to-taxi`, built as a native binary (GraalVM) so it runs without Java, and as a library.
 
 ## Output
 
@@ -15,27 +17,15 @@ to ship as a native binary (GraalVM) so users don't need Java. Modelled on taxi-
 `packaging: split` (default) writes vocabulary and bindings as two packages, bindings depending on vocabulary;
 `packaging: single` writes them as one, which then can't go on TaxiHub (the report says so).
 
-## Build
-
-```bash
-./mvnw verify          # Java 21
-```
-
-Needs Taxi `1.75.0-SNAPSHOT`, for the SchemaWriter fixes from taxi-lang!735. Maven fetches it from
-`repo.orbitalhq.com/snapshot`, which taxi-lang's `develop` builds publish to.
-
-CI (`.gitlab-ci.yml` at the repo root) runs `verify` on every MR, and builds the native binary for Linux and runs the
-smoke tests against it, keeping the binary as a job artifact. There is no macOS build yet: GitLab's hosted macOS
-runners aren't available to the vyne group.
-
 ## Use
 
 ```bash
 export AO_API_KEY=...       # an Auto Ontology API token
-java -jar ao-to-taxi-cli/target/ao-to-taxi.jar \
-   --url https://ao.example.com --profile ao-import.conf --output generated/ \
+ao-to-taxi --url https://ao.example.com --profile ao-import.conf --output generated/ \
    --save-snapshot snapshot.json   # optional: keep what was read, to rerun with --snapshot instead of --url
 ```
+
+(Or `java -jar ao-to-taxi-cli/target/ao-to-taxi.jar ...`.)
 
 It writes one directory per package (`taxi.conf` and `src/`), replacing a previous export of the same package so
 nothing dropped from Auto Ontology is left behind; it won't touch a directory holding anything else. Review the diff
@@ -45,8 +35,42 @@ approve. Warnings (SQL attributes it couldn't publish) and notes (keys it inferr
 `--url` is the address people open Auto Ontology at in a browser: its web front end checks the `x-api-key` token,
 not the API server behind it.
 
-`./mvnw -Pnative verify` builds `ao-to-taxi-cli/target/ao-to-taxi`, a native binary that needs no Java, and runs
-the smoke tests (`CliSmokeIT`) against it as well as against the jar. Needs a GraalVM JDK as `JAVA_HOME`.
+It reads Auto Ontology 1.3.0's API: the terms, each term's detail and attributes (the model export leaves out
+certification), and `POST /api/model/export`. Once the export carries certification, the per-term calls can go.
+
+### The profile
+
+The profile (HOCON) holds what Auto Ontology has no field for: shared identities, pinned names, code lists and their
+mappings, the key each SQL attribute is looked up by, the Orbital connection per database, and the packaging. See
+`ImportProfile` for every setting, and `ao-to-taxi-generator/src/test/resources/acme-profile.conf` for an example.
+
+The generator refuses, rather than guesses, when two different columns would get the same type name: it names them
+and asks for a `pinned` name or an `identities` entry.
+
+### As a library
+
+```kotlin
+val result = AutoOntologyTaxiGenerator(ImportProfile.load(Path.of("ao-import.conf"))).generate(AutoOntologySnapshot.read(Path.of("snapshot.json")))
+result.packages   // annotations, vocabulary, bindings: name, version, dependencies, taxiConf, sources
+result.messages   // warnings and notes
+```
+
+## Build
+
+```bash
+./mvnw verify          # Java 21
+./mvnw -Pnative verify # also the native binary, ao-to-taxi-cli/target/ao-to-taxi. Needs a GraalVM JDK as JAVA_HOME
+```
+
+Needs Taxi `1.75.0-SNAPSHOT`, for SchemaWriter fixes
+([taxi-lang!735](https://gitlab.com/taxi-lang/taxi-lang/-/merge_requests/735)). Maven fetches it from
+`repo.orbitalhq.com/snapshot`, which taxi-lang's `develop` builds publish to.
+
+CI (`.github/workflows/build.yml`) runs `verify` on every pull request, and builds the native binary and runs the
+smoke tests against it: on Linux for pull requests, and on Linux and macOS on `main`. Each native build keeps its
+binary as a workflow artifact.
+
+### The native binary
 
 The native binary can fail where the jar works: jcommander, Jackson's Kotlin data classes and the `orbital-jdbc.taxi`
 resource are all reached by reflection or as resources, which the native build only includes if
@@ -61,50 +85,24 @@ rm -rf target/agent && ../mvnw verify -Dao2taxi.agentOutput=$PWD/target/agent   
 cp target/agent/reachability-metadata.json src/main/resources/META-INF/native-image/org.taxilang/ao-to-taxi-cli/
 ```
 
-Every new option gets a smoke test, so the agent sees it. Keeping this metadata repeats work taxi-cli already does,
-which is one argument for adding this to `taxi` as a command rather than shipping a second binary.
-
-It reads Auto Ontology 1.3.0's API: the terms, each term's detail and attributes (the model export leaves out
-certification), and `POST /api/model/export`. Once the export carries certification, the per-term calls can go.
-
-As a library:
-
-```kotlin
-val result = AutoOntologyTaxiGenerator(ImportProfile.load(Path.of("ao-import.conf"))).generate(AutoOntologySnapshot.read(Path.of("snapshot.json")))
-result.packages   // annotations, vocabulary, bindings: name, version, dependencies, taxiConf, sources
-result.messages   // warnings and notes
-```
-
-The profile holds what Auto Ontology has no field for (the spike's `bindings/crosswalk.json`): shared identities,
-pinned names, code lists and their mappings, the key each SQL attribute is looked up by, the Orbital connection per database, and the
-packaging. See `ImportProfile` for every setting, and `src/test/resources/acme-profile.conf` for the spike's crosswalk
-written as one.
-
-The generator refuses, rather than guesses, when two different columns would get the same type name: it names them
-and asks for a `pinned` name or an `identities` entry.
+Every new option gets a smoke test, so the agent sees it.
 
 ## Tests
 
-`SpikeParitySpec` generates from the spike's last snapshot with its crosswalk and checks the result says what the
-Python exporter's committed packages say (types, base types, drafts, enums and synonyms, models, keys, table
-operations, SQL attribute queries), and that the spike's hand-written `acme-sources` and `acme-questions` still compile against
-it. `CliSpec` runs the command against a stand-in for Auto Ontology's API serving that snapshot, and `CliSmokeIT`
-runs the built jar (and native binary, with `-Pnative`) as a process against the same stand-in. `./mvnw verify`
-fails below 90% line coverage.
+The fixtures in `test-fixtures/` come from the Python spike this replaces (see `test-fixtures/README.md`).
 
-## Status: phase 0 (can Taxi's SchemaWriter write what the spike emits?)
+- `SpikeParitySpec` generates from the spike's snapshot and checks the result says what the spike's exporter wrote
+  (types, base types, drafts, enums and synonyms, models, keys, table operations, SQL attribute queries), and that the
+  spike's hand-written `acme-sources` and `acme-questions` packages still compile against it.
+- `SchemaWriterRoundTripSpec` checks Taxi's `SchemaWriter` writes back everything the exporter needs (lenient enums
+  with synonyms, annotations with arguments, `table` operations, `@SqlQuery` with both kinds of quote in its SQL).
+  Orbital's JDBC annotations are stubbed from Orbital's `JdbcConnectorTaxi.kt` (`orbital-jdbc.taxi`, which the
+  generator also compiles its bindings against).
+- `CliSpec` runs the command in-process against a stand-in for Auto Ontology's API serving the snapshot, and
+  `CliSmokeIT` runs the built jar (and native binary, with `-Pnative`) as a process against the same stand-in.
 
-`SchemaWriterRoundTripSpec` compiles the spike's committed packages (`../packages`), writes them back with
-`SchemaWriter` (Taxi 1.74.0), recompiles and compares. Orbital's JDBC annotations are stubbed from Orbital's
-`JdbcConnectorTaxi.kt` (`orbital-jdbc.taxi`, which the generator also compiles its bindings against).
+`./mvnw verify` fails below 90% line coverage.
 
-Survives the round trip: every type, enum synonyms, annotations with arguments on types and fields, services, `table`
-operations and `@SqlQuery`.
+## License
 
-Three gaps were found against Taxi 1.74.0; all are fixed, and the spec now passes in full:
-
-1. **`lenient` was dropped.** Fixed in SchemaWriter (taxi-lang branch above).
-2. **Multi-line docs gained indentation** on every round trip. Already fixed on taxi-lang `develop`.
-3. **Annotation strings weren't quoted for their content**, so a value holding `"` was written as invalid Taxi. Taxi
-   strings don't process backslash escapes; SchemaWriter now picks `"`, `'` or `"""` from the content (taxi-lang
-   branch above). SQL attribute queries need this.
+Apache 2.0: see `LICENSE`.

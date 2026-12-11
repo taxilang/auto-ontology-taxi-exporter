@@ -1,0 +1,9 @@
+// Types the public holiday API (Nager.Date, openapi/nager-date.json) brings that the warehouse ontology has no term
+// for. The API's countryCode is bound to acme.ontology.Country by x-taxi-type, so it joins to billing and the CRM.
+namespace acme.sources {
+   [[ The continental region Nager.Date assigns a country to ("Americas", "Europe"). ]]
+   type CountryRegion inherits String
+   type CountryOfficialName inherits String
+   type PublicHolidayDate inherits Date
+   type PublicHolidayName inherits String
+}

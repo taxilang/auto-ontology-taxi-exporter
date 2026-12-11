@@ -1,0 +1,36 @@
+// The payment provider's settlement export: a CSV in an S3 bucket. Hand-written binding, pure Taxi.
+// The invoice number and the country carry the ontology's types, so Orbital joins them to billing, the CRM and the
+// public holiday API by meaning. The provider spells countries as ISO alpha-3 ("BRA"); Iso3Country maps each one to
+// the canonical Country as an enum synonym.
+import com.orbitalhq.aws.s3.S3Service
+import com.orbitalhq.aws.s3.S3Operation
+import com.orbitalhq.aws.s3.FilenamePattern
+import com.orbitalhq.formats.Csv
+
+namespace acme.sources {
+   [[ The payment provider's reference for one payment attempt. ]]
+   type SettlementRef inherits String
+   [[ What the provider moved (or tried to move) for the attempt, in USD. Not revenue: revenue is recognised in billing. ]]
+   type SettledAmountUsd inherits Decimal
+   type SettlementCurrency inherits String
+   [[ The day the provider reported the attempt's outcome. ]]
+   type SettledOn inherits Date
+
+   [[ One payment attempt in the provider's export settlements-*.csv. ]]
+   @Csv
+   model Settlement {
+      settlement_ref : SettlementRef
+      invoice_number : acme.ontology.InvoiceId
+      payer_country : acme.ontology.Iso3Country
+      amount : SettledAmountUsd
+      currency : SettlementCurrency
+      outcome : acme.ontology.SettlementOutcome
+      settled_at : SettledOn
+   }
+
+   @S3Service(connectionName = "payments-s3")
+   service PaymentProviderExports {
+      @S3Operation(bucket = "acme-payments")
+      operation settlements(filename : FilenamePattern = "settlements-*.csv") : Settlement[]
+   }
+}

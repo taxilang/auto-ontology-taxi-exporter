@@ -1,0 +1,38 @@
+// Published questions. Each one is an HTTP endpoint on Orbital; route C reads the flat ones from Auto Ontology.
+import taxi.http.HttpOperation
+
+namespace acme.questions {
+
+   [[ Every account with its owner, segment, country and recognised revenue. CRM and billing are separate
+   databases: the account's name, owner and segment come from the CRM, its revenue from billing's certified
+   metric, joined on CustomerId. ]]
+   @HttpOperation(url = "/api/q/acme/account-revenue", method = "GET")
+   query AccountRevenue {
+      find { acme.warehouse.crm.Account[] } as {
+         customerId : acme.ontology.CustomerId
+         account : acme.ontology.AccountName
+         salesRep : acme.ontology.SalesRepName
+         segment : acme.ontology.CustomerSegment
+         country : acme.ontology.Country
+         recognisedRevenue : acme.ontology.RecognisedRevenue
+      }[]
+   }
+
+   [[ Payment attempts that did not settle (failed or charged back), with the invoice's customer, the account's
+   name, the country and the country's region. Four sources: the provider's CSV in S3, billing, the CRM and the
+   public holiday API. ]]
+   @HttpOperation(url = "/api/q/acme/settlement-exceptions", method = "GET")
+   query SettlementExceptions {
+      find { acme.sources.Settlement[].filter( (s : acme.sources.Settlement) -> s.outcome != acme.ontology.SettlementOutcome.settled ) } as {
+         settlement : acme.sources.SettlementRef
+         outcome : acme.ontology.SettlementOutcome
+         amount : acme.sources.SettledAmountUsd
+         settledOn : acme.sources.SettledOn
+         invoice : acme.ontology.InvoiceId
+         customerId : acme.ontology.CustomerId
+         account : acme.ontology.AccountName
+         country : acme.ontology.Country
+         region : acme.sources.CountryRegion
+      }[]
+   }
+}

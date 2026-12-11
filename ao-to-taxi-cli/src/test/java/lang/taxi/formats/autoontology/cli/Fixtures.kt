@@ -13,8 +13,7 @@ import java.nio.file.Path
 import kotlin.io.path.readText
 
 // Paths are relative to ao-to-taxi-cli, where Maven runs the tests
-internal val spikeRoot: Path = Path.of("../..")
-internal val snapshotFile: Path = spikeRoot.resolve("evidence/ao-snapshot-3-after-drift-and-route-c.json")
+internal val snapshotFile: Path = Path.of("../test-fixtures/ao-snapshot.json")
 internal val profileFile: Path = Path.of("../ao-to-taxi-generator/src/test/resources/acme-profile.conf")
 internal const val API_KEY = "test-key"
 

@@ -1,0 +1,24 @@
+// Revenue is for finance. A policy on the ontology's type, so it holds wherever a value of that type comes from
+// (the billing metric today; any other source bound to the same type tomorrow), whoever asks: a person, an agent over
+// MCP, or Auto Ontology itself through the published endpoints.
+//
+// Sign-in is off in this throwaway Orbital, so the caller's roles arrive as a `given` UserInfo fact, as in Orbital's
+// docs playground. A deployment takes them from the caller's JWT (a model inheriting com.orbitalhq.auth.AuthClaims).
+// The policy targets a scalar type on purpose: a policy on a model also lands on every model whose fields contain
+// it (finding 12 in notes/product/orbital-findings-verified-2026-11-28.md).
+namespace acme.questions {
+   type Role inherits String
+
+   model UserInfo {
+      roles : Role[]
+   }
+
+   policy RevenueIsForFinance against acme.ontology.RecognisedRevenue (user : UserInfo) -> {
+      read {
+         when {
+            user.roles.contains("finance") -> acme.ontology.RecognisedRevenue
+            else -> null
+         }
+      }
+   }
+}
