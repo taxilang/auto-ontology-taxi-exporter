@@ -3,6 +3,8 @@ name: Build
 on:
   push:
     branches: [ "main" ]
+    # A tag such as v0.0.1 builds every platform and publishes a GitHub release
+    tags: [ "v*" ]
   pull_request:
     branches: [ "main" ]
   workflow_dispatch:
@@ -37,14 +39,24 @@ jobs:
             ao-to-taxi-cli/target/failsafe-reports/
 
   # Native binaries, so ao-to-taxi runs without Java. Each builds the binary for the platform it runs on, and runs
-  # the smoke tests against it (and against the jar). macOS runners cost more, so pull requests build Linux only.
+  # the smoke tests against it (and against the jar). Non-Linux runners cost more, so pull requests build Linux only,
+  # main adds macOS, and only release tags and manual runs build every platform.
   build-native:
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJSON(github.event_name == 'pull_request'
-          && '[{"os":"ubuntu-latest","platform":"linux-x86_64"}]'
-          || '[{"os":"ubuntu-latest","platform":"linux-x86_64"},{"os":"macos-latest","platform":"osx-aarch_64"}]') }}
+        include: ${{ fromJSON(
+          github.event_name == 'pull_request' && '[
+            {"os":"ubuntu-latest","platform":"linux-x86_64"}]'
+          || (github.event_name == 'push' && github.ref == 'refs/heads/main') && '[
+            {"os":"ubuntu-latest","platform":"linux-x86_64"},
+            {"os":"macos-latest","platform":"osx-aarch_64"}]'
+          || '[
+            {"os":"ubuntu-latest","platform":"linux-x86_64"},
+            {"os":"ubuntu-24.04-arm","platform":"linux-aarch_64"},
+            {"os":"macos-latest","platform":"osx-aarch_64"},
+            {"os":"macos-15-intel","platform":"osx-x86_64"},
+            {"os":"windows-latest","platform":"windows-x86_64","exe":".exe"}]') }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -56,16 +68,52 @@ jobs:
           cache: maven
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - name: Build the native binary and smoke test it
+        shell: bash
         run: ./mvnw -Pnative verify -B -ntp
+      # A directory per platform, so the binary keeps its name (and the exec bit, via the release job's archives)
       - name: Archive the binary
-        run: cp ao-to-taxi-cli/target/ao-to-taxi ao-to-taxi-cli/target/ao-to-taxi-${{ matrix.platform }}
+        shell: bash
+        run: mkdir -p dist && cp ao-to-taxi-cli/target/ao-to-taxi${{ matrix.exe }} dist/
       - uses: actions/upload-artifact@v4
         with:
           name: ao-to-taxi-${{ matrix.platform }}
-          path: ao-to-taxi-cli/target/ao-to-taxi-${{ matrix.platform }}
+          path: dist/
       - name: Archive test reports
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: test-reports-${{ matrix.platform }}
           path: ao-to-taxi-cli/target/failsafe-reports/
+
+  # On a v* tag: packages each binary (tar.gz, or zip for Windows) with the jar and checksums, as a GitHub release
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [ build-jvm, build-native ]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Package the release
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          mkdir release
+          cp artifacts/ao-to-taxi.jar/ao-to-taxi.jar "release/ao-to-taxi-$version.jar"
+          for dir in artifacts/ao-to-taxi-*/; do
+            platform="$(basename "$dir")"; platform="${platform#ao-to-taxi-}"
+            name="ao-to-taxi-$version-$platform"
+            if [ -f "$dir/ao-to-taxi.exe" ]; then
+              (cd "$dir" && zip -q "$GITHUB_WORKSPACE/release/$name.zip" ao-to-taxi.exe)
+            else
+              chmod +x "$dir/ao-to-taxi"
+              tar -czf "release/$name.tar.gz" -C "$dir" ao-to-taxi
+            fi
+          done
+          (cd release && sha256sum -- * > checksums.txt)
+          ls -l release
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" release/* --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes
