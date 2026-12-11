@@ -1,0 +1,160 @@
+reference_ontology:
+  name: com.acme/acme-concepts
+  version: 0.1.0
+  description: ""
+  terms:
+    - id: acme.billing.Invoice
+      name: Invoice
+      description: A bill Acme sends a customer.
+      synonyms: []
+      attributes:
+        - id: acme.billing.Invoice::acme.billing.InvoiceId
+          name: Invoice Id
+          description: Acme's number for an invoice.
+          datatype: integer
+          required: true
+        - id: acme.billing.Invoice::acme.party.CustomerId
+          name: Customer Id
+          description: "Acme's number for a customer, used on every invoice sent to them."
+          datatype: integer
+          required: true
+        - id: acme.billing.Invoice::acme.billing.IssueDate
+          name: Issue Date
+          description: The date an invoice was issued.
+          datatype: date
+          required: true
+        - id: acme.billing.Invoice::acme.billing.DueDate
+          name: Due Date
+          description: The date an invoice must be paid by.
+          datatype: date
+          required: true
+        - id: acme.billing.Invoice::acme.billing.InvoiceStatus
+          name: Invoice Status
+          description: "Where an invoice is in being paid. One of: Paid (P), Open (O), Void (V)."
+          datatype: text
+          required: true
+        - id: acme.billing.Invoice::acme.billing.TotalAmountUsd
+          name: Total Amount Usd
+          description: "The total an invoice charges, in US dollars."
+          datatype: numeric
+          required: true
+        - id: acme.billing.Invoice::acme.billing.LineItemId
+          name: Line Item Id
+          description: Acme's number for one line of an invoice.
+          datatype: "integer[]"
+          required: true
+    - id: acme.billing.InvoiceLineItem
+      name: Invoice Line Item
+      description: "One line of an invoice: an item, how many were sold, and at what price."
+      synonyms: []
+      attributes:
+        - id: acme.billing.InvoiceLineItem::acme.billing.LineItemId
+          name: Line Item Id
+          description: Acme's number for one line of an invoice.
+          datatype: integer
+          required: true
+        - id: acme.billing.InvoiceLineItem::acme.billing.InvoiceId
+          name: Invoice Id
+          description: Acme's number for an invoice.
+          datatype: integer
+          required: true
+        - id: acme.billing.InvoiceLineItem::acme.billing.ItemName
+          name: Item Name
+          description: The name of the track or album sold on a line of an invoice.
+          datatype: text
+          required: true
+        - id: acme.billing.InvoiceLineItem::acme.billing.Genre
+          name: Genre
+          description: ""
+          datatype: text
+          required: false
+        - id: acme.billing.InvoiceLineItem::acme.billing.Quantity
+          name: Quantity
+          description: How many of an item were sold on a line of an invoice.
+          datatype: integer
+          required: true
+        - id: acme.billing.InvoiceLineItem::acme.billing.UnitPrice
+          name: Unit Price
+          description: "The price of one item, in US dollars."
+          datatype: numeric
+          required: true
+    - id: acme.party.Customer
+      name: Customer
+      description: A party that buys from Acme. A kind of Party.
+      synonyms: []
+      attributes:
+        - id: acme.party.Customer::acme.party.PartyName
+          name: Party Name
+          description: The registered name of a person or organisation.
+          datatype: text
+          required: true
+        - id: acme.party.Customer::acme.party.CountryCode
+          name: Country Code
+          description: The two-letter ISO code of the country a party is based in.
+          datatype: text
+          required: true
+        - id: acme.party.Customer::acme.party.ContactEmail
+          name: Contact Email
+          description: The email address Acme uses to reach a party.
+          datatype: text
+          required: false
+        - id: acme.party.Customer::acme.party.CustomerId
+          name: Customer Id
+          description: "Acme's number for a customer, used on every invoice sent to them."
+          datatype: integer
+          required: true
+        - id: acme.party.Customer::acme.party.MarketSegment
+          name: Market Segment
+          description: "Whether a customer is a business or a consumer. One of: Business, Consumer."
+          datatype: text
+          required: true
+        - id: acme.party.Customer::acme.party.PaymentTermsDays
+          name: Payment Terms Days
+          description: The number of days a customer has to pay an invoice.
+          datatype: integer
+          required: false
+    - id: acme.party.Party
+      name: Party
+      description: A person or organisation Acme does business with.
+      synonyms: []
+      attributes:
+        - id: acme.party.Party::acme.party.PartyName
+          name: Party Name
+          description: The registered name of a person or organisation.
+          datatype: text
+          required: true
+        - id: acme.party.Party::acme.party.CountryCode
+          name: Country Code
+          description: The two-letter ISO code of the country a party is based in.
+          datatype: text
+          required: true
+        - id: acme.party.Party::acme.party.ContactEmail
+          name: Contact Email
+          description: The email address Acme uses to reach a party.
+          datatype: text
+          required: false
+    - id: acme.sales.SalesRepresentative
+      name: Sales Representative
+      description: A person at Acme who looks after customer accounts.
+      synonyms: []
+      attributes:
+        - id: acme.sales.SalesRepresentative::acme.sales.RepresentativeId
+          name: Representative Id
+          description: Acme's number for a sales representative.
+          datatype: integer
+          required: true
+        - id: acme.sales.SalesRepresentative::acme.sales.FullName
+          name: Full Name
+          description: "A person's full name, as they write it."
+          datatype: text
+          required: true
+        - id: acme.sales.SalesRepresentative::acme.sales.JobTitle
+          name: Job Title
+          description: The job a person does at Acme.
+          datatype: text
+          required: false
+        - id: acme.sales.SalesRepresentative::acme.sales.OfficeCity
+          name: Office City
+          description: The city of the office a person works from.
+          datatype: text
+          required: false

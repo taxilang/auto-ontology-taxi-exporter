@@ -1,0 +1,50 @@
+// Generated from Auto Ontology (http://localhost:37300, snapshot 2026-11-29T01:22:53+00:00). Do not edit: regenerate instead.
+namespace acme.ontology.bindings.billing {
+   [[ The primary entity representing individuals or organizations that purchase goods or services. ]]
+   @com.orbitalhq.jdbc.Table(connection = "billing" , schema = "billing" , table = "customers")
+   model Customer satisfies acme.party.Customer {
+      @Id cust_no : acme.party.CustomerId
+      legal_name : acme.party.PartyName
+      iso_country : acme.party.CountryCode
+      cust_class : acme.party.MarketSegment
+      payment_terms_days : acme.party.PaymentTermsDays
+   }
+   
+   [[ Represents individual line items on an invoice, including product details and transaction quantities/prices. ]]
+   @com.orbitalhq.jdbc.Table(connection = "billing" , schema = "billing" , table = "invoice_lines")
+   model InvoiceLineItem {
+      @Id line_id : acme.ontology.InvoiceLineItemLineItemID
+      inv_id : acme.billing.InvoiceId
+      item_name : acme.ontology.InvoiceLineItemItemName
+      genre : acme.ontology.InvoiceLineItemGenre?
+      unit_price : acme.ontology.InvoiceLineItemUnitPrice
+      qty : acme.ontology.InvoiceLineItemQuantity
+   }
+   
+   [[ Represents a bill or statement of charges issued to a customer. ]]
+   @com.orbitalhq.jdbc.Table(connection = "billing" , schema = "billing" , table = "invoices")
+   model Invoice {
+      @Id inv_id : acme.billing.InvoiceId
+      cust_no : acme.party.CustomerId
+      issued_on : acme.billing.IssueDate
+      due_on : acme.billing.DueDate
+      bill_iso_country : acme.ontology.Country
+      amount_usd : acme.billing.TotalAmountUsd
+      status_cd : acme.ontology.InvoiceStatus
+   }
+   
+   [[ Revenue the business recognises: the sum of paid invoices in USD. Open and void invoices are excluded. ]]
+   model RecognisedRevenueByCustNo {
+      cust_no : acme.party.CustomerId
+      recognised_revenue : acme.ontology.RecognisedRevenue?
+   }
+   
+   @com.orbitalhq.jdbc.DatabaseService(connection = "billing")
+   service BillingDatabase {
+      table customers : lang.taxi.Array<acme.ontology.bindings.billing.Customer>
+      table invoice_lines : lang.taxi.Array<acme.ontology.bindings.billing.InvoiceLineItem>
+      table invoices : lang.taxi.Array<acme.ontology.bindings.billing.Invoice>
+      @com.orbitalhq.jdbc.SqlQuery(sql = "SELECT cust_no, SUM(CASE WHEN status_cd = 'P' THEN amount_usd ELSE 0 END) AS recognised_revenue FROM billing.invoices WHERE cust_no = :key GROUP BY cust_no")
+      operation recognisedRevenueFor(  key : acme.party.CustomerId ) : RecognisedRevenueByCustNo
+   }
+}

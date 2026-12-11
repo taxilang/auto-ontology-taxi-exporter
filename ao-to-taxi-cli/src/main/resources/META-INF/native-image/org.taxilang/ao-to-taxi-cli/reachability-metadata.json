@@ -223,6 +223,9 @@
       ]
     },
     {
+      "type": "com.typesafe.config.Config"
+    },
+    {
       "type": "java.io.ObjectInputStream"
     },
     {
@@ -607,6 +610,9 @@
       "type": "kotlin.reflect.jvm.internal.impl.serialization.deserialization.builtins.BuiltInsLoaderImpl"
     },
     {
+      "type": "kotlinx.serialization.internal.SerializationConstructorMarker"
+    },
+    {
       "type": "lang.taxi.formats.autoontology.AoColumn",
       "methods": [
         {
@@ -780,6 +786,41 @@
       ]
     },
     {
+      "type": "lang.taxi.formats.autoontology.AoModelColumnAttribute",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.String",
+            "java.lang.String",
+            "java.util.List"
+          ]
+        },
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.String",
+            "java.lang.String",
+            "java.util.List",
+            "int",
+            "kotlin.jvm.internal.DefaultConstructorMarker"
+          ]
+        },
+        {
+          "name": "getColumnId",
+          "parameterTypes": []
+        },
+        {
+          "name": "getId",
+          "parameterTypes": []
+        },
+        {
+          "name": "getMatches",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
       "type": "lang.taxi.formats.autoontology.AoModelExport",
       "methods": [
         {
@@ -795,6 +836,166 @@
         },
         {
           "name": "getSemanticLayer",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "lang.taxi.formats.autoontology.AoModelTerm",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.String",
+            "java.util.List",
+            "java.util.List"
+          ]
+        },
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.String",
+            "java.util.List",
+            "java.util.List",
+            "int",
+            "kotlin.jvm.internal.DefaultConstructorMarker"
+          ]
+        },
+        {
+          "name": "getColumnsAttributes",
+          "parameterTypes": []
+        },
+        {
+          "name": "getId",
+          "parameterTypes": []
+        },
+        {
+          "name": "getMatches",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "lang.taxi.formats.autoontology.AoReferenceAttribute",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.String",
+            "java.lang.String",
+            "java.lang.String",
+            "java.lang.String",
+            "boolean"
+          ]
+        },
+        {
+          "name": "getDatatype",
+          "parameterTypes": []
+        },
+        {
+          "name": "getId",
+          "parameterTypes": []
+        },
+        {
+          "name": "getImportedId",
+          "parameterTypes": []
+        },
+        {
+          "name": "getName",
+          "parameterTypes": []
+        },
+        {
+          "name": "getRequired",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "lang.taxi.formats.autoontology.AoReferenceMatch",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.String",
+            "java.lang.String",
+            "java.lang.String",
+            "java.lang.String"
+          ]
+        },
+        {
+          "name": "getId",
+          "parameterTypes": []
+        },
+        {
+          "name": "getOntology",
+          "parameterTypes": []
+        },
+        {
+          "name": "getStatus",
+          "parameterTypes": []
+        },
+        {
+          "name": "getVersion",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "lang.taxi.formats.autoontology.AoReferenceOntology",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.String",
+            "java.lang.String",
+            "java.lang.String",
+            "java.util.List"
+          ]
+        },
+        {
+          "name": "getId",
+          "parameterTypes": []
+        },
+        {
+          "name": "getName",
+          "parameterTypes": []
+        },
+        {
+          "name": "getTerms",
+          "parameterTypes": []
+        },
+        {
+          "name": "getVersion",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "lang.taxi.formats.autoontology.AoReferenceTerm",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.String",
+            "java.lang.String",
+            "java.lang.String",
+            "java.util.List"
+          ]
+        },
+        {
+          "name": "getAttributes",
+          "parameterTypes": []
+        },
+        {
+          "name": "getId",
+          "parameterTypes": []
+        },
+        {
+          "name": "getImportedId",
+          "parameterTypes": []
+        },
+        {
+          "name": "getName",
           "parameterTypes": []
         }
       ]
@@ -850,11 +1051,16 @@
         {
           "name": "<init>",
           "parameterTypes": [
+            "java.util.List",
             "java.util.List"
           ]
         },
         {
           "name": "getSemanticFks",
+          "parameterTypes": []
+        },
+        {
+          "name": "getTerms",
           "parameterTypes": []
         }
       ]
@@ -1029,11 +1235,28 @@
             "java.lang.String",
             "java.lang.String",
             "java.util.List",
-            "lang.taxi.formats.autoontology.AoModelExport"
+            "lang.taxi.formats.autoontology.AoModelExport",
+            "java.util.List"
+          ]
+        },
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.String",
+            "java.lang.String",
+            "java.util.List",
+            "lang.taxi.formats.autoontology.AoModelExport",
+            "java.util.List",
+            "int",
+            "kotlin.jvm.internal.DefaultConstructorMarker"
           ]
         },
         {
           "name": "getModelExport",
+          "parameterTypes": []
+        },
+        {
+          "name": "getReferenceOntologies",
           "parameterTypes": []
         },
         {
@@ -1174,6 +1397,80 @@
         },
         {
           "name": "url"
+        }
+      ]
+    },
+    {
+      "type": "lang.taxi.formats.autoontology.cli.TaxiToAoOptions",
+      "fields": [
+        {
+          "name": "apiKeyEnv"
+        },
+        {
+          "name": "help"
+        },
+        {
+          "name": "output"
+        },
+        {
+          "name": "project"
+        },
+        {
+          "name": "replace"
+        },
+        {
+          "name": "url"
+        }
+      ]
+    },
+    {
+      "type": "lang.taxi.linter.TaxiConfLinterRuleConfig"
+    },
+    {
+      "type": "lang.taxi.messages.Severity"
+    },
+    {
+      "type": "lang.taxi.packages.CompilerOptions"
+    },
+    {
+      "type": "lang.taxi.packages.Credentials"
+    },
+    {
+      "type": "lang.taxi.packages.GlobPattern"
+    },
+    {
+      "type": "lang.taxi.packages.PluginSettings"
+    },
+    {
+      "type": "lang.taxi.packages.Repository"
+    },
+    {
+      "type": "lang.taxi.packages.SourcesType"
+    },
+    {
+      "type": "lang.taxi.packages.TaxiPackageProject",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.String",
+            "java.lang.String",
+            "java.lang.String",
+            "java.lang.String",
+            "java.util.Map",
+            "java.util.List",
+            "java.util.Map",
+            "lang.taxi.packages.PluginSettings",
+            "lang.taxi.packages.Repository",
+            "java.util.List",
+            "java.nio.file.Path",
+            "java.util.Map",
+            "java.util.Map",
+            "java.nio.file.Path",
+            "lang.taxi.packages.CompilerOptions",
+            "int",
+            "kotlin.jvm.internal.DefaultConstructorMarker"
+          ]
         }
       ]
     },
@@ -1514,7 +1811,19 @@
       "glob": "META-INF/services/kotlin.reflect.jvm.internal.impl.util.ModuleVisibilityHelper"
     },
     {
+      "glob": "META-INF/services/lang.taxi.packages.SourceTranspiler"
+    },
+    {
       "glob": "META-INF/services/org.slf4j.spi.SLF4JServiceProvider"
+    },
+    {
+      "glob": "application.conf"
+    },
+    {
+      "glob": "application.json"
+    },
+    {
+      "glob": "application.properties"
     },
     {
       "glob": "kotlin/annotation/annotation.kotlin_builtins"
@@ -1547,6 +1856,9 @@
       "glob": "lang/taxi/formats/autoontology/orbital-jdbc.taxi"
     },
     {
+      "glob": "lang/taxi/packages/taxi-version.properties"
+    },
+    {
       "glob": "logback-test.scmo"
     },
     {
@@ -1557,6 +1869,9 @@
     },
     {
       "glob": "logback.xml"
+    },
+    {
+      "glob": "reference.conf"
     },
     {
       "module": "java.base",

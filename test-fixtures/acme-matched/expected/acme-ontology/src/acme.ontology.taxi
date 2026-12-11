@@ -1,0 +1,199 @@
+// Generated from Auto Ontology (http://localhost:37300, snapshot 2026-11-29T01:22:53+00:00). Do not edit: regenerate instead.
+namespace acme.ontology {
+   [[ The primary metropolitan location where the account holder is principally based or situated. ]]
+   @lang.taxi.formats.autoontology.Concept(term = "Account" , attribute = "City" , termStatus = "partial" , certified = false , termId = "fba01148-6920-4d05-8127-1eb59be18aac" , attributeId = "165f2c0a-5573-4327-8d7e-d8c0b9fbd68c")
+   @lang.taxi.formats.autoontology.Draft
+   type AccountCity inherits String
+   
+   [[ The verified electronic address used to communicate with the designated account representative. ]]
+   @lang.taxi.formats.autoontology.Concept(term = "Account" , attribute = "Contact Email" , termStatus = "partial" , certified = false , termId = "fba01148-6920-4d05-8127-1eb59be18aac" , attributeId = "2d016715-f395-4b66-9b15-2f1aad20b446")
+   @lang.taxi.formats.autoontology.Draft
+   type AccountContactEmail inherits String
+   
+   [[ The registered legal or personal name representing the entity associated with the account. ]]
+   @lang.taxi.formats.autoontology.Concept(term = "Account" , attribute = "Account Name" , termStatus = "partial" , certified = true , termId = "fba01148-6920-4d05-8127-1eb59be18aac" , attributeId = "9590bc61-36ae-45d1-b4bd-e4126c08659f")
+   type AccountName inherits String
+   
+   [[ The named individual responsible for managing all official communications regarding this record. ]]
+   @lang.taxi.formats.autoontology.Concept(term = "Account" , attribute = "Primary Contact" , termStatus = "partial" , certified = false , termId = "fba01148-6920-4d05-8127-1eb59be18aac" , attributeId = "9dd7a4cd-a2f0-448c-85a8-4ba239ef9c77")
+   @lang.taxi.formats.autoontology.Draft
+   type AccountPrimaryContact inherits String
+   
+   [[ Billing customer class. ]]
+   lenient enum BillingCustomerClass {
+      B2B synonym of acme.ontology.CustomerSegment.Business,
+      B2C synonym of acme.ontology.CustomerSegment.Consumer
+   }
+   
+   [[
+   Country, as ISO 3166-1 alpha-2. Billing and the public holiday API use these codes directly.
+   Columns: billing.billing.invoices.bill_iso_country.
+   ]]
+   lenient enum Country {
+      AR,
+      AU,
+      AT,
+      BE,
+      BR,
+      CA,
+      CL,
+      CZ,
+      DK,
+      FI,
+      FR,
+      DE,
+      HU,
+      IN,
+      IE,
+      IT,
+      NL,
+      NO,
+      PL,
+      PT,
+      ES,
+      SE,
+      US,
+      GB
+   }
+   
+   [[
+   CRM account type.
+   Columns: crm.crm.accounts.account_type.
+   ]]
+   lenient enum CrmAccountType {
+      Business synonym of acme.ontology.CustomerSegment.Business,
+      Individual synonym of acme.ontology.CustomerSegment.Consumer
+   }
+   
+   [[
+   Country as sales types it in the CRM ("USA", "United Kingdom").
+   Columns: crm.crm.accounts.country.
+   ]]
+   lenient enum CrmCountryName {
+      Argentina synonym of acme.ontology.Country.AR,
+      Australia synonym of acme.ontology.Country.AU,
+      Austria synonym of acme.ontology.Country.AT,
+      Belgium synonym of acme.ontology.Country.BE,
+      Brazil synonym of acme.ontology.Country.BR,
+      Canada synonym of acme.ontology.Country.CA,
+      Chile synonym of acme.ontology.Country.CL,
+      CzechRepublic("Czech Republic") synonym of acme.ontology.Country.CZ,
+      Denmark synonym of acme.ontology.Country.DK,
+      Finland synonym of acme.ontology.Country.FI,
+      France synonym of acme.ontology.Country.FR,
+      Germany synonym of acme.ontology.Country.DE,
+      Hungary synonym of acme.ontology.Country.HU,
+      India synonym of acme.ontology.Country.IN,
+      Ireland synonym of acme.ontology.Country.IE,
+      Italy synonym of acme.ontology.Country.IT,
+      Netherlands synonym of acme.ontology.Country.NL,
+      Norway synonym of acme.ontology.Country.NO,
+      Poland synonym of acme.ontology.Country.PL,
+      Portugal synonym of acme.ontology.Country.PT,
+      Spain synonym of acme.ontology.Country.ES,
+      Sweden synonym of acme.ontology.Country.SE,
+      USA synonym of acme.ontology.Country.US,
+      UnitedKingdom("United Kingdom") synonym of acme.ontology.Country.GB
+   }
+   
+   [[ The customer. Sales calls it an account (crm.accounts.account_id); billing calls it a customer number (billing.customers.cust_no). The same integer in both systems. ]]
+   @lang.taxi.formats.autoontology.Concept(term = "Account" , attribute = "Account ID" , termStatus = "partial" , certified = true , termId = "fba01148-6920-4d05-8127-1eb59be18aac" , attributeId = "bd45e3d8-e0b6-4066-a2b4-d7949c57cf4a")
+   type CustomerId inherits Int
+   
+   [[ Whether a customer is a business or a consumer. ]]
+   lenient enum CustomerSegment {
+      Business,
+      Consumer
+   }
+   
+   [[ The musical style category, such as Rock or Metal, classifying the type of product purchased in this row. ]]
+   @lang.taxi.formats.autoontology.Concept(term = "Invoice Line Item" , attribute = "Genre" , termStatus = "pending" , certified = false , termId = "d0f854db-8fde-4384-801e-4153e7a58bf4" , attributeId = "a05e9c0a-78d9-447d-a9bc-feac1e13d677")
+   @lang.taxi.formats.autoontology.Draft
+   type InvoiceLineItemGenre inherits String
+   
+   [[ The textual title representing the specific music track or album sold on this invoice line item. ]]
+   @lang.taxi.formats.autoontology.Concept(term = "Invoice Line Item" , attribute = "Item Name" , termStatus = "pending" , certified = false , termId = "d0f854db-8fde-4384-801e-4153e7a58bf4" , attributeId = "6d6ad76f-e538-457e-ba3a-c9deef3dd6be")
+   @lang.taxi.formats.autoontology.Draft
+   type InvoiceLineItemItemName inherits String
+   
+   [[ This sequential integer acts as the unique business identifier distinguishing each specific product entry on an invoice. ]]
+   @lang.taxi.formats.autoontology.Concept(term = "Invoice Line Item" , attribute = "Line Item ID" , termStatus = "pending" , certified = false , termId = "d0f854db-8fde-4384-801e-4153e7a58bf4" , attributeId = "fa382e3f-e372-4f3e-be25-4282dca1b2cc")
+   @lang.taxi.formats.autoontology.Draft
+   type InvoiceLineItemLineItemID inherits Int
+   
+   [[ This numeric quantity indicates how many copies of the selected product were acquired during this purchase event. ]]
+   @lang.taxi.formats.autoontology.Concept(term = "Invoice Line Item" , attribute = "Quantity" , termStatus = "pending" , certified = false , termId = "d0f854db-8fde-4384-801e-4153e7a58bf4" , attributeId = "acbd0eff-bc65-4831-842b-4b6c62a87d17")
+   @lang.taxi.formats.autoontology.Draft
+   type InvoiceLineItemQuantity inherits Int
+   
+   [[ The numeric price displayed as decimals, indicating the charge per single item prior to multiplying by quantity. ]]
+   @lang.taxi.formats.autoontology.Concept(term = "Invoice Line Item" , attribute = "Unit Price" , termStatus = "pending" , certified = false , termId = "d0f854db-8fde-4384-801e-4153e7a58bf4" , attributeId = "66bb8a3f-63e0-4768-a9d3-00f8ce826fde")
+   @lang.taxi.formats.autoontology.Draft
+   type InvoiceLineItemUnitPrice inherits Decimal
+   
+   [[
+   Where an invoice is in its life: paid, open (issued, not yet paid) or void.
+   Columns: billing.billing.invoices.status_cd.
+   ]]
+   lenient enum InvoiceStatus {
+      Open("O"),
+      Paid("P"),
+      Void("V")
+   }
+   
+   [[ Country as ISO 3166-1 alpha-3, as the payment provider exports it. ]]
+   lenient enum Iso3Country {
+      ARG synonym of acme.ontology.Country.AR,
+      AUS synonym of acme.ontology.Country.AU,
+      AUT synonym of acme.ontology.Country.AT,
+      BEL synonym of acme.ontology.Country.BE,
+      BRA synonym of acme.ontology.Country.BR,
+      CAN synonym of acme.ontology.Country.CA,
+      CHL synonym of acme.ontology.Country.CL,
+      CZE synonym of acme.ontology.Country.CZ,
+      DEU synonym of acme.ontology.Country.DE,
+      DNK synonym of acme.ontology.Country.DK,
+      ESP synonym of acme.ontology.Country.ES,
+      FIN synonym of acme.ontology.Country.FI,
+      FRA synonym of acme.ontology.Country.FR,
+      GBR synonym of acme.ontology.Country.GB,
+      HUN synonym of acme.ontology.Country.HU,
+      IND synonym of acme.ontology.Country.IN,
+      IRL synonym of acme.ontology.Country.IE,
+      ITA synonym of acme.ontology.Country.IT,
+      NLD synonym of acme.ontology.Country.NL,
+      NOR synonym of acme.ontology.Country.NO,
+      POL synonym of acme.ontology.Country.PL,
+      PRT synonym of acme.ontology.Country.PT,
+      SWE synonym of acme.ontology.Country.SE,
+      USA synonym of acme.ontology.Country.US
+   }
+   
+   [[ Revenue the business recognises: the sum of paid invoices in USD. Open and void invoices are excluded. ]]
+   @lang.taxi.formats.autoontology.Concept(term = "Invoice" , attribute = "Recognised Revenue" , termStatus = "certified" , certified = true , termId = "a1be7536-b807-49ca-a179-cbf3064ee679" , attributeId = "7a8b10ad-0b9a-414a-b785-440999779b86")
+   type RecognisedRevenue inherits Decimal
+   
+   [[ The sales rep who owns an account. ]]
+   @lang.taxi.formats.autoontology.Concept(term = "Sales Representative" , attribute = "Representative ID" , termStatus = "pending" , certified = false , termId = "7c844e83-da52-4f2d-9c23-9a111570be0e" , attributeId = "a765779f-0d43-4148-b488-687ac59b328b")
+   @lang.taxi.formats.autoontology.Draft
+   type SalesRepId inherits Int
+   
+   [[ This text field indicates the specific job function or title assigned to an employee in the organizational hierarchy. ]]
+   @lang.taxi.formats.autoontology.Concept(term = "Sales Representative" , attribute = "Job Title" , termStatus = "pending" , certified = false , termId = "7c844e83-da52-4f2d-9c23-9a111570be0e" , attributeId = "622b3af3-d3f5-43e5-9e7d-bfe583784777")
+   @lang.taxi.formats.autoontology.Draft
+   type SalesRepresentativeJobTitle inherits String
+   
+   [[ This attribute indicates the physical city where an employee is geographically located and assigned to conduct business. ]]
+   @lang.taxi.formats.autoontology.Concept(term = "Sales Representative" , attribute = "Office City" , termStatus = "pending" , certified = false , termId = "7c844e83-da52-4f2d-9c23-9a111570be0e" , attributeId = "66a5cddb-a3f1-4f54-9068-771192a29257")
+   @lang.taxi.formats.autoontology.Draft
+   type SalesRepresentativeOfficeCity inherits String
+   
+   [[ What happened to one payment attempt at the payment provider. ]]
+   lenient enum SettlementOutcome {
+      settled,
+      failed,
+      chargeback
+   }
+   
+   
+}

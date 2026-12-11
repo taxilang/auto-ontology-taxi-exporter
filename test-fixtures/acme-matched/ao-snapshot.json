@@ -1,0 +1,3199 @@
+{
+ "compilation": {
+  "calculated": true,
+  "last_failure_at": null,
+  "last_success_at": "2026-11-29T01:22:39.350300+00:00",
+  "running": false
+ },
+ "model_export": {
+  "data_layer": {
+   "databases": [
+    {
+     "dialect": "postgres",
+     "id": "1289b042-fad6-4564-9d18-05c09f5fdf71",
+     "schemas": [
+      {
+       "database_name": "crm",
+       "id": "4c01317a-37e2-4175-af71-4c3220795a02",
+       "name": "crm",
+       "tables": [
+        {
+         "columns": [
+          {
+           "description": "The integer account_id column serves as a unique numeric identifier for each customer record.",
+           "id": "09151f01-d988-4eb8-a497-862a4d663386",
+           "is_nullable": false,
+           "is_unique": true,
+           "name": "account_id",
+           "sample_values": [
+            1,
+            2,
+            3,
+            4,
+            5
+           ],
+           "type": "integer"
+          },
+          {
+           "description": "The text account_name field records the registered legal or personal name of the entity associated with the account.",
+           "id": "3ce1de34-8905-4e41-b8e0-d6ae860ae78b",
+           "is_nullable": false,
+           "is_unique": true,
+           "name": "account_name",
+           "sample_values": [
+            "Leonie Köhler",
+            "François Tremblay",
+            "Bjørn Hansen",
+            "JetBrains s.r.o."
+           ],
+           "type": "text"
+          },
+          {
+           "description": "The text primary_contact column designates the specific individual responsible for managing communications for a given record.",
+           "id": "5e6a76ef-7531-4db7-b504-f3d09d294a36",
+           "is_nullable": true,
+           "is_unique": true,
+           "name": "primary_contact",
+           "sample_values": [
+            "Luís Gonçalves",
+            "Leonie Köhler",
+            "François Tremblay",
+            "Bjørn Hansen",
+            "František Wichterlová"
+           ],
+           "type": "text"
+          },
+          {
+           "description": "The text contact_email field contains the valid electronic address used to reach the designated account representative.",
+           "id": "172ff2ca-1509-413e-9c09-50df944d8c25",
+           "is_nullable": true,
+           "is_unique": true,
+           "name": "contact_email",
+           "sample_values": [
+            "customer5@example.com",
+            "customer4@example.com",
+            "customer3@example.com",
+            "customer1@example.com",
+            "customer2@example.com"
+           ],
+           "type": "text"
+          },
+          {
+           "description": "The text city column specifies the metropolitan location where the account holder is primarily situated.",
+           "id": "38b6db72-6286-4507-a225-f8399123891a",
+           "is_nullable": true,
+           "is_unique": false,
+           "name": "city",
+           "sample_values": [
+            "Prague",
+            "São Paulo",
+            "Mountain View",
+            "Berlin",
+            "Paris"
+           ],
+           "type": "text"
+          },
+          {
+           "description": "The text country field records the national jurisdiction associated with the account holder's primary address.",
+           "id": "ab26a71b-4d44-410a-a1a8-40411daeca24",
+           "is_nullable": false,
+           "is_unique": false,
+           "name": "country",
+           "sample_values": [
+            "USA",
+            "Canada",
+            "Brazil",
+            "France",
+            "Germany"
+           ],
+           "type": "text"
+          },
+          {
+           "description": "The text account_type column classifies each record as either an Individual or Business entity for segmentation purposes.",
+           "id": "5deffad4-340e-487e-8474-c648a928ca6b",
+           "is_nullable": false,
+           "is_unique": false,
+           "name": "account_type",
+           "sample_values": [
+            "Individual",
+            "Business"
+           ],
+           "type": "text"
+          },
+          {
+           "description": "",
+           "id": "59e9a8f4-5f7b-4b78-b484-7c8350208283",
+           "is_nullable": true,
+           "is_unique": false,
+           "name": "owner_rep_id",
+           "sample_values": [
+            3,
+            4,
+            5
+           ],
+           "type": "integer"
+          }
+         ],
+         "description": "",
+         "id": "35268c9f-1fb9-4870-8b65-39978d345d3c",
+         "name": "accounts",
+         "pk": [],
+         "type": "base table"
+        },
+        {
+         "columns": [
+          {
+           "description": "The rep_id column functions as a unique integer identifier for each representative record in the system.",
+           "id": "88db0e5b-f548-4946-8060-135370c850cb",
+           "is_nullable": false,
+           "is_unique": true,
+           "name": "rep_id",
+           "sample_values": [
+            1,
+            2,
+            3,
+            4,
+            5
+           ],
+           "type": "integer"
+          },
+          {
+           "description": "The full_name column captures the complete names of the individuals employed by or associated with the organization.",
+           "id": "6e266728-433b-47c9-bd2d-d8d9cebb1624",
+           "is_nullable": false,
+           "is_unique": true,
+           "name": "full_name",
+           "sample_values": [
+            "Andrew Adams",
+            "Nancy Edwards",
+            "Jane Peacock",
+            "Margaret Park",
+            "Steve Johnson"
+           ],
+           "type": "text"
+          },
+          {
+           "description": "The job_title column defines the specific professional role or position held by each individual within the company structure.",
+           "id": "f75c297e-3069-485e-a4df-2008af2fee30",
+           "is_nullable": true,
+           "is_unique": false,
+           "name": "job_title",
+           "sample_values": [
+            "Sales Support Agent",
+            "IT Staff",
+            "General Manager",
+            "Sales Manager",
+            "IT Manager"
+           ],
+           "type": "text"
+          },
+          {
+           "description": "The office_city column specifies the geographic city location where each representative is assigned to work.",
+           "id": "6ecb402a-093b-4767-9495-b2525d8025ea",
+           "is_nullable": true,
+           "is_unique": false,
+           "name": "office_city",
+           "sample_values": [
+            "Calgary",
+            "Lethbridge",
+            "Edmonton"
+           ],
+           "type": "text"
+          }
+         ],
+         "description": "",
+         "id": "49ac9b26-d24a-40d9-aa03-ed23a7f2b666",
+         "name": "sales_reps",
+         "pk": [],
+         "type": "base table"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "dialect": "postgres",
+     "id": "3050069e-dfe0-4fa2-a9ef-4c78f9d1cd3e",
+     "schemas": [
+      {
+       "database_name": "billing",
+       "id": "286d7689-c5c1-448e-838e-b3d3c3cb276d",
+       "name": "billing",
+       "tables": [
+        {
+         "columns": [
+          {
+           "description": "The unique integer identifier assigned sequentially to each customer record.",
+           "id": "484dc188-d06c-4127-bef1-9ea92899c68f",
+           "is_nullable": false,
+           "is_unique": true,
+           "name": "cust_no",
+           "sample_values": [
+            1,
+            2,
+            3,
+            4,
+            5
+           ],
+           "type": "integer"
+          },
+          {
+           "description": "The `legal_name` text field stores the formal registered designation of an entity used for legal and contractual identification purposes.",
+           "id": "730a562a-00c5-45ed-bcea-1fc423444b54",
+           "is_nullable": false,
+           "is_unique": false,
+           "name": "legal_name",
+           "sample_values": [],
+           "type": "text"
+          },
+          {
+           "description": "The standardized two-letter code representing the country where the customer is located.",
+           "id": "84df6e65-b136-46d1-8926-fcf3cf0723ee",
+           "is_nullable": false,
+           "is_unique": false,
+           "name": "iso_country",
+           "sample_values": [
+            "US",
+            "CA",
+            "BR",
+            "FR",
+            "DE"
+           ],
+           "type": "character"
+          },
+          {
+           "description": "The market segment classification indicating whether the account serves business-to-consumer or business-to-business needs.",
+           "id": "35be3bfb-904e-47a9-ae63-6ffc9dfd5d8b",
+           "is_nullable": false,
+           "is_unique": false,
+           "name": "cust_class",
+           "sample_values": [
+            "B2C",
+            "B2B"
+           ],
+           "type": "text"
+          },
+          {
+           "description": "The agreed duration in days allowed for a customer to settle their invoices after issuance.",
+           "id": "70d2303f-aef2-4845-925e-e8e56b64fd5c",
+           "is_nullable": false,
+           "is_unique": false,
+           "name": "payment_terms_days",
+           "sample_values": [
+            14,
+            30
+           ],
+           "type": "integer"
+          }
+         ],
+         "description": "",
+         "id": "55070064-3660-4cb1-8177-50a65bf007e2",
+         "name": "customers",
+         "pk": [],
+         "type": "base table"
+        },
+        {
+         "columns": [
+          {
+           "description": "The integer column serves as a sequential unique identifier for individual line items within a transaction.",
+           "id": "41fd01a8-22e3-46ff-9ca8-dbd95cc7bbc8",
+           "is_nullable": false,
+           "is_unique": true,
+           "name": "line_id",
+           "sample_values": [
+            1,
+            2,
+            3,
+            4,
+            5
+           ],
+           "type": "integer"
+          },
+          {
+           "description": "",
+           "id": "5afaf373-ab06-4373-9951-6bc35981c1a6",
+           "is_nullable": false,
+           "is_unique": false,
+           "name": "inv_id",
+           "sample_values": [
+            5,
+            12,
+            19,
+            26,
+            33
+           ],
+           "type": "integer"
+          },
+          {
+           "description": "This text field identifies the specific product title, such as song names or album titles, associated with each record.",
+           "id": "5aafd6a2-202e-46de-af0b-3a816d9e1d3e",
+           "is_nullable": false,
+           "is_unique": true,
+           "name": "item_name",
+           "sample_values": [
+            "The Number Of The Beast",
+            "Sure Know Something",
+            "Untitled",
+            "Master Of Puppets",
+            "Welcome Home (Sanitarium)"
+           ],
+           "type": "text"
+          },
+          {
+           "description": "The text column classifies each item into distinct musical categories like Rock, Latin, or Metal.",
+           "id": "d7b61229-06df-4081-b8db-9135e390e66a",
+           "is_nullable": true,
+           "is_unique": false,
+           "name": "genre",
+           "sample_values": [
+            "Rock",
+            "Latin",
+            "Metal",
+            "Alternative & Punk",
+            "Jazz"
+           ],
+           "type": "text"
+          },
+          {
+           "description": "This numeric value represents the monetary cost assigned to a single unit of the product before quantity calculation.",
+           "id": "aac00aa8-aa4b-4204-8767-76fb8d2de285",
+           "is_nullable": false,
+           "is_unique": false,
+           "name": "unit_price",
+           "sample_values": [
+            0.99,
+            1.99
+           ],
+           "type": "numeric"
+          },
+          {
+           "description": "The integer field specifies the number of units purchased for each line item in the transaction.",
+           "id": "b7899a5e-0f1e-4ca8-bb1b-3d77f6e2af3c",
+           "is_nullable": false,
+           "is_unique": false,
+           "name": "qty",
+           "sample_values": [
+            1
+           ],
+           "type": "integer"
+          }
+         ],
+         "description": "",
+         "id": "59eea750-ef0c-4553-a2c3-1358baf53cf8",
+         "name": "invoice_lines",
+         "pk": [],
+         "type": "base table"
+        },
+        {
+         "columns": [
+          {
+           "description": "The inv_id column serves as a unique integer primary key identifying individual invoice records in sequence.",
+           "id": "f5baeb77-7182-425d-8bbe-a555b57380b1",
+           "is_nullable": false,
+           "is_unique": true,
+           "name": "inv_id",
+           "sample_values": [
+            1,
+            2,
+            3,
+            4,
+            5
+           ],
+           "type": "integer"
+          },
+          {
+           "description": "",
+           "id": "80a31903-d720-460a-950d-31fa624b473c",
+           "is_nullable": false,
+           "is_unique": false,
+           "name": "cust_no",
+           "sample_values": [
+            2,
+            4,
+            8,
+            14,
+            23
+           ],
+           "type": "integer"
+          },
+          {
+           "description": "The issued_on column records the calendar date on which the invoice was officially created or released.",
+           "id": "e521c4ef-3d11-4ac8-98db-83ba7b8d5327",
+           "is_nullable": false,
+           "is_unique": false,
+           "name": "issued_on",
+           "sample_values": [],
+           "type": "date"
+          },
+          {
+           "description": "The due_on column specifies the deadline date by which payment for this transaction is required to be received.",
+           "id": "fb95fd39-1487-4efa-9995-63b1f0ebb132",
+           "is_nullable": false,
+           "is_unique": false,
+           "name": "due_on",
+           "sample_values": [],
+           "type": "date"
+          },
+          {
+           "description": "The bill_iso_country column stores standardized two-character country codes indicating the customer's billing location.",
+           "id": "153210d0-00c8-41c7-9d5a-aa673d403701",
+           "is_nullable": false,
+           "is_unique": false,
+           "name": "bill_iso_country",
+           "sample_values": [
+            "US",
+            "CA",
+            "FR",
+            "BR",
+            "DE"
+           ],
+           "type": "character"
+          },
+          {
+           "description": "The amount_usd column tracks the total financial value of the invoice expressed in United States Dollars.",
+           "id": "9e7db31e-f504-4c05-a143-344823cdc47d",
+           "is_nullable": false,
+           "is_unique": false,
+           "name": "amount_usd",
+           "sample_values": [
+            1.98,
+            3.96,
+            5.94,
+            0.99,
+            8.91
+           ],
+           "type": "numeric"
+          },
+          {
+           "description": "The status_cd column utilizes a single character code to represent the current processing state or lifecycle stage of the record.",
+           "id": "a9e7b0a7-7cf6-4e78-a006-d2eafef9708b",
+           "is_nullable": false,
+           "is_unique": false,
+           "name": "status_cd",
+           "sample_values": [
+            "P",
+            "V",
+            "O"
+           ],
+           "type": "character"
+          }
+         ],
+         "description": "",
+         "id": "fa164d93-09f7-43ef-9f2e-828080cc7598",
+         "name": "invoices",
+         "pk": [],
+         "type": "base table"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "dialect": "duckdb",
+     "id": "689c1604-c122-4e15-9d63-2b549a821791",
+     "schemas": [
+      {
+       "database_name": "orbital",
+       "id": "7c3a82ab-a137-43a4-8599-6af2d1457e93",
+       "name": "questions",
+       "tables": [
+        {
+         "columns": [
+          {
+           "description": "The customer_id column contains an INTEGER that serves as a unique identifier for each customer record within the system.",
+           "id": "364ae0c4-5601-46dd-b885-52605de0764a",
+           "is_nullable": true,
+           "is_unique": false,
+           "name": "customer_id",
+           "sample_values": [],
+           "type": "INTEGER"
+          },
+          {
+           "description": "The account_name VARCHAR column stores the textual identifier for each customer entity within the sales system.",
+           "id": "060a3457-ab8b-447f-9156-ecc497ae2f0a",
+           "is_nullable": true,
+           "is_unique": false,
+           "name": "account_name",
+           "sample_values": [],
+           "type": "VARCHAR"
+          },
+          {
+           "description": "The sales_rep VARCHAR field identifies the employee responsible for managing the corresponding account relationship.",
+           "id": "85533221-390f-4f15-ae99-18404b19a585",
+           "is_nullable": true,
+           "is_unique": false,
+           "name": "sales_rep",
+           "sample_values": [],
+           "type": "VARCHAR"
+          },
+          {
+           "description": "The segment VARCHAR attribute categorizes accounts into distinct market groups or business tiers.",
+           "id": "548363f7-a31a-45fc-91f6-894d7f279b8c",
+           "is_nullable": true,
+           "is_unique": false,
+           "name": "segment",
+           "sample_values": [],
+           "type": "VARCHAR"
+          },
+          {
+           "description": "The country_code VARCHAR column specifies the geographic location of the account using a standardized regional identifier.",
+           "id": "e2639613-240b-47f3-bde0-495cf06a9843",
+           "is_nullable": true,
+           "is_unique": false,
+           "name": "country_code",
+           "sample_values": [],
+           "type": "VARCHAR"
+          },
+          {
+           "description": "The recognised_revenue DECIMAL(12,2) field records the precise monetary value of income formally acknowledged in financial statements.",
+           "id": "ab0c8d7f-4192-4359-a0d0-b27fb5b6b2fc",
+           "is_nullable": true,
+           "is_unique": false,
+           "name": "recognised_revenue",
+           "sample_values": [],
+           "type": "DECIMAL(12,2)"
+          }
+         ],
+         "description": "",
+         "id": "edd6c13c-ba16-4dea-b079-a2c6ee125213",
+         "name": "account_revenue",
+         "pk": [],
+         "type": "base table"
+        },
+        {
+         "columns": [
+          {
+           "description": "The settlement_ref column stores the unique alphanumeric identifier assigned to each financial settlement transaction record.",
+           "id": "390c1038-0e6a-4bef-9b2c-3d7a04de8f77",
+           "is_nullable": true,
+           "is_unique": false,
+           "name": "settlement_ref",
+           "sample_values": [],
+           "type": "VARCHAR"
+          },
+          {
+           "description": "The outcome column records the final status or result achieved for the associated settlement process.",
+           "id": "f50735b0-08c0-4b33-914c-ad24f7856497",
+           "is_nullable": true,
+           "is_unique": false,
+           "name": "outcome",
+           "sample_values": [],
+           "type": "VARCHAR"
+          },
+          {
+           "description": "The amount_usd column captures the monetary value of the transaction denominated in United States dollars with two decimal precision.",
+           "id": "cddcb72a-6bd4-4b40-8b96-176a561f07a4",
+           "is_nullable": true,
+           "is_unique": false,
+           "name": "amount_usd",
+           "sample_values": [],
+           "type": "DECIMAL(10,2)"
+          },
+          {
+           "description": "The outcome_date column indicates the calendar date on which the settlement result was determined or recorded.",
+           "id": "97e32822-16a4-4662-928f-5d703465081d",
+           "is_nullable": true,
+           "is_unique": false,
+           "name": "outcome_date",
+           "sample_values": [],
+           "type": "DATE"
+          },
+          {
+           "description": "The `invoice_id` integer column represents the unique identifier assigned to each sales invoice record.",
+           "id": "3c9773b1-0e7f-4bd4-98cf-d42c89cfca9a",
+           "is_nullable": true,
+           "is_unique": false,
+           "name": "invoice_id",
+           "sample_values": [],
+           "type": "INTEGER"
+          },
+          {
+           "description": "The `customer_id` integer column uniquely identifies the customer account associated with each invoice transaction.",
+           "id": "65d70551-bdcf-4fd9-906a-65dbcf655d33",
+           "is_nullable": true,
+           "is_unique": false,
+           "name": "customer_id",
+           "sample_values": [],
+           "type": "INTEGER"
+          },
+          {
+           "description": "The account_name field contains the descriptive label identifying the specific financial account involved in the settlement.",
+           "id": "1c127ace-6478-4cd0-b3fb-d436756dad7c",
+           "is_nullable": true,
+           "is_unique": false,
+           "name": "account_name",
+           "sample_values": [],
+           "type": "VARCHAR"
+          },
+          {
+           "description": "The country_code column specifies the standard identifier representing the nation associated with the transaction or account location.",
+           "id": "c6d3afd7-f368-42d7-93b2-e4fdcc52ea0c",
+           "is_nullable": true,
+           "is_unique": false,
+           "name": "country_code",
+           "sample_values": [],
+           "type": "VARCHAR"
+          },
+          {
+           "description": "The world_region attribute categorizes the record based on its broader geographical continental or regional grouping.",
+           "id": "1f06a0c2-12ec-4a45-8e62-94db4b03eb63",
+           "is_nullable": true,
+           "is_unique": false,
+           "name": "world_region",
+           "sample_values": [],
+           "type": "VARCHAR"
+          }
+         ],
+         "description": "",
+         "id": "69e2119b-d122-411b-a68d-eabb36bd14a9",
+         "name": "settlement_exceptions",
+         "pk": [],
+         "type": "base table"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "foreign_keys": [
+    {
+     "source_column_id": "5afaf373-ab06-4373-9951-6bc35981c1a6",
+     "target_column_id": "f5baeb77-7182-425d-8bbe-a555b57380b1"
+    },
+    {
+     "source_column_id": "59e9a8f4-5f7b-4b78-b484-7c8350208283",
+     "target_column_id": "88db0e5b-f548-4946-8060-135370c850cb"
+    },
+    {
+     "source_column_id": "80a31903-d720-460a-950d-31fa624b473c",
+     "target_column_id": "484dc188-d06c-4127-bef1-9ea92899c68f"
+    }
+   ],
+   "joins": []
+  },
+  "semantic_layer": {
+   "custom_analyses": [],
+   "semantic_fks": [
+    {
+     "column_attribute_id": "a765779f-0d43-4148-b488-687ac59b328b",
+     "column_id": "59e9a8f4-5f7b-4b78-b484-7c8350208283",
+     "use_in_join_paths": true
+    },
+    {
+     "column_attribute_id": "f9698e6c-a415-463c-bd6b-56e3fae748a8",
+     "column_id": "80a31903-d720-460a-950d-31fa624b473c",
+     "use_in_join_paths": true
+    },
+    {
+     "column_attribute_id": "926f6b6e-44c8-40a6-89a8-d3a00a6524ce",
+     "column_id": "5afaf373-ab06-4373-9951-6bc35981c1a6",
+     "use_in_join_paths": true
+    }
+   ],
+   "sql_attributes": {
+    "bridge_table": [],
+    "manual": [
+     {
+      "description": "Revenue the business recognises: the sum of paid invoices in USD. Open and void invoices are excluded.",
+      "id": "7a8b10ad-0b9a-414a-b785-440999779b86",
+      "name": "Recognised Revenue",
+      "sql": "SELECT SUM(CASE WHEN status_cd = 'P' THEN amount_usd ELSE 0 END) AS recognised_revenue FROM billing.invoices",
+      "sql_column_is": [
+       "9e7db31e-f504-4c05-a143-344823cdc47d",
+       "a9e7b0a7-7cf6-4e78-a006-d2eafef9708b"
+      ],
+      "term_id": "a1be7536-b807-49ca-a179-cbf3064ee679"
+     }
+    ],
+    "sql": [],
+    "table": []
+   },
+   "terms": [
+    {
+     "columns_attributes": [
+      {
+       "column_id": "38b6db72-6286-4507-a225-f8399123891a",
+       "description": "The primary metropolitan location where the account holder is principally based or situated.",
+       "id": "165f2c0a-5573-4327-8d7e-d8c0b9fbd68c",
+       "name": "City"
+      },
+      {
+       "column_id": "172ff2ca-1509-413e-9c09-50df944d8c25",
+       "description": "The verified electronic address used to communicate with the designated account representative.",
+       "id": "2d016715-f395-4b66-9b15-2f1aad20b446",
+       "name": "Contact Email"
+      },
+      {
+       "column_id": "ab26a71b-4d44-410a-a1a8-40411daeca24",
+       "description": "The national jurisdiction associated with the primary address of the account holder.",
+       "id": "37e9e1ed-7605-4f70-a9bf-36d2b96a4f3b",
+       "name": "Country"
+      },
+      {
+       "column_id": "5deffad4-340e-487e-8474-c648a928ca6b",
+       "description": "The category classifying the record as either an Individual or Business entity for segmentation.",
+       "id": "48279172-087f-4d03-9380-80e155fb4ce2",
+       "name": "Account Type"
+      },
+      {
+       "column_id": "3ce1de34-8905-4e41-b8e0-d6ae860ae78b",
+       "description": "The registered legal or personal name representing the entity associated with the account.",
+       "id": "9590bc61-36ae-45d1-b4bd-e4126c08659f",
+       "name": "Account Name"
+      },
+      {
+       "column_id": "5e6a76ef-7531-4db7-b504-f3d09d294a36",
+       "description": "The named individual responsible for managing all official communications regarding this record.",
+       "id": "9dd7a4cd-a2f0-448c-85a8-4ba239ef9c77",
+       "name": "Primary Contact"
+      },
+      {
+       "column_id": "09151f01-d988-4eb8-a497-862a4d663386",
+       "description": "The unique numeric identifier assigned to distinguish each specific customer or business record within the system.",
+       "id": "bd45e3d8-e0b6-4066-a2b4-d7949c57cf4a",
+       "name": "Account ID"
+      }
+     ],
+     "description": "Core entity representing customer or business accounts.",
+     "id": "fba01148-6920-4d05-8127-1eb59be18aac",
+     "matches": [
+      {
+       "id": "acme.party.Customer",
+       "ontology": "com.acme/acme-concepts",
+       "status": "rejected",
+       "version": "0.1.0"
+      }
+     ],
+     "name": "Account",
+     "represents": [
+      "35268c9f-1fb9-4870-8b65-39978d345d3c"
+     ]
+    },
+    {
+     "columns_attributes": [
+      {
+       "column_id": "364ae0c4-5601-46dd-b885-52605de0764a",
+       "description": "This integer serves as the unique business key identifying the specific customer entity associated with this account revenue record.",
+       "id": "1c7d049f-6eb1-4ae2-89f0-8d10d3fcccc8",
+       "name": "customerId"
+      },
+      {
+       "column_id": "060a3457-ab8b-447f-9156-ecc497ae2f0a",
+       "description": "This text string represents the formal name used to identify the specific customer entity within the sales system.",
+       "id": "1e9fbb05-4fa3-4382-b394-2b7413b35451",
+       "name": "Account Name"
+      },
+      {
+       "column_id": "85533221-390f-4f15-ae99-18404b19a585",
+       "description": "This text field specifies the employee assigned to manage and maintain the associated customer account relationship.",
+       "id": "321e6ac5-c9f3-4a73-8398-9b5d53114ae9",
+       "name": "Sales Representative"
+      },
+      {
+       "column_id": "e2639613-240b-47f3-bde0-495cf06a9843",
+       "description": "This value indicates the geographic location of the account using a standardized regional identifier format.",
+       "id": "3ca967bc-e562-4eb6-889c-5d0dfad7a265",
+       "name": "Country Code"
+      },
+      {
+       "column_id": "548363f7-a31a-45fc-91f6-894d7f279b8c",
+       "description": "This attribute classifies accounts into distinct market groups or business tiers for organizational segmentation purposes.",
+       "id": "c9664633-7aa1-45f6-9193-628bc21cdabf",
+       "name": "Market Segment"
+      },
+      {
+       "column_id": "ab0c8d7f-4192-4359-a0d0-b27fb5b6b2fc",
+       "description": "This decimal(12,2) value records the precise monetary amount of income formally acknowledged in financial reporting.",
+       "id": "da3e4f18-3bb8-4b35-bd5a-1c7b3ccd3082",
+       "name": "Recognised Revenue"
+      }
+     ],
+     "description": "Represents the financial performance and key attributes of customer accounts.",
+     "id": "c40e9fb8-6b04-41dd-8c8b-138a5e55dbc8",
+     "name": "Account Revenue",
+     "represents": [
+      "edd6c13c-ba16-4dea-b079-a2c6ee125213"
+     ]
+    },
+    {
+     "columns_attributes": [
+      {
+       "column_id": "84df6e65-b136-46d1-8926-fcf3cf0723ee",
+       "description": "A standardized two-letter code indicating the country location where the customer is primarily based.",
+       "id": "11988fe6-5e24-45aa-a7e7-66eca41ea11b",
+       "matches": [
+        {
+         "id": "acme.party.Customer::acme.party.CountryCode",
+         "ontology": "com.acme/acme-concepts",
+         "status": "certified",
+         "version": "0.1.0"
+        }
+       ],
+       "name": "Country Code"
+      },
+      {
+       "column_id": "70d2303f-aef2-4845-925e-e8e56b64fd5c",
+       "description": "The number of days permitted for a customer to settle outstanding invoice balances after issuance.",
+       "id": "1d38c5c2-0c47-4dd3-b153-db6674547cba",
+       "matches": [
+        {
+         "id": "acme.party.Customer::acme.party.PaymentTermsDays",
+         "ontology": "com.acme/acme-concepts",
+         "status": "certified",
+         "version": "0.1.0"
+        }
+       ],
+       "name": "Payment Terms Days"
+      },
+      {
+       "column_id": "35be3bfb-904e-47a9-ae63-6ffc9dfd5d8b",
+       "description": "Indicates the market segment classification specifying whether the account serves business-to-consumer or business-to-business needs.",
+       "id": "56328675-3cab-49e0-8b9e-8d575b3fc1d9",
+       "matches": [
+        {
+         "id": "acme.party.Customer::acme.party.MarketSegment",
+         "ontology": "com.acme/acme-concepts",
+         "status": "certified",
+         "version": "0.1.0"
+        }
+       ],
+       "name": "Market Segment"
+      },
+      {
+       "column_id": "730a562a-00c5-45ed-bcea-1fc423444b54",
+       "description": "The official registered name of a customer used to identify them for binding legal agreements.",
+       "id": "d7fcb63a-056c-41dd-bbc9-259ce0f8d383",
+       "matches": [
+        {
+         "id": "acme.party.Customer::acme.party.PartyName",
+         "ontology": "com.acme/acme-concepts",
+         "status": "certified",
+         "version": "0.1.0"
+        }
+       ],
+       "name": "legalName"
+      },
+      {
+       "column_id": "484dc188-d06c-4127-bef1-9ea92899c68f",
+       "description": "The unique sequential integer identifier assigned to each customer, linking the account to its associated invoices.",
+       "id": "f9698e6c-a415-463c-bd6b-56e3fae748a8",
+       "matches": [
+        {
+         "id": "acme.party.Customer::acme.party.CustomerId",
+         "ontology": "com.acme/acme-concepts",
+         "status": "certified",
+         "version": "0.1.0"
+        }
+       ],
+       "name": "Customer ID"
+      }
+     ],
+     "description": "The primary entity representing individuals or organizations that purchase goods or services.",
+     "id": "102638a8-eed5-492b-ba46-ffc19a998589",
+     "matches": [
+      {
+       "id": "acme.party.Customer",
+       "ontology": "com.acme/acme-concepts",
+       "status": "certified",
+       "version": "0.1.0"
+      }
+     ],
+     "name": "Customer",
+     "represents": [
+      "55070064-3660-4cb1-8177-50a65bf007e2"
+     ]
+    },
+    {
+     "columns_attributes": [
+      {
+       "column_id": "e521c4ef-3d11-4ac8-98db-83ba7b8d5327",
+       "description": "The official creation date of the invoice, recorded as a calendar date in YYYY-MM-DD format.",
+       "id": "696798b1-db4c-4c34-b4df-ad7856cbf2e3",
+       "matches": [
+        {
+         "id": "acme.billing.Invoice::acme.billing.IssueDate",
+         "ontology": "com.acme/acme-concepts",
+         "status": "certified",
+         "version": "0.1.0"
+        }
+       ],
+       "name": "Issue Date"
+      },
+      {
+       "column_id": "fb95fd39-1487-4efa-9995-63b1f0ebb132",
+       "description": "The deadline date by which payment for this invoice must be received, formatted as YYYY-MM-DD.",
+       "id": "78e24a63-bc7d-4e29-9d9c-0da6e2f2d542",
+       "matches": [
+        {
+         "id": "acme.billing.Invoice::acme.billing.DueDate",
+         "ontology": "com.acme/acme-concepts",
+         "status": "certified",
+         "version": "0.1.0"
+        }
+       ],
+       "name": "Due Date"
+      },
+      {
+       "column_id": "f5baeb77-7182-425d-8bbe-a555b57380b1",
+       "description": "A unique integer sequence number identifying individual invoices and linking them to associated transaction line items.",
+       "id": "926f6b6e-44c8-40a6-89a8-d3a00a6524ce",
+       "matches": [
+        {
+         "id": "acme.billing.Invoice::acme.billing.InvoiceId",
+         "ontology": "com.acme/acme-concepts",
+         "status": "certified",
+         "version": "0.1.0"
+        }
+       ],
+       "name": "Invoice ID"
+      },
+      {
+       "column_id": "153210d0-00c8-41c7-9d5a-aa673d403701",
+       "description": "The standardized two-character country code representing the specific location where the customer is billed for goods or services.",
+       "id": "9b76917b-2bcc-4973-a6a5-6987fb3c2cd9",
+       "name": "Billing Country Code"
+      },
+      {
+       "column_id": "a9e7b0a7-7cf6-4e78-a006-d2eafef9708b",
+       "description": "Invoice status code: P = paid, O = open (issued, not yet paid), V = void.",
+       "id": "b9b43c9e-104b-403c-9abf-cc72e0748878",
+       "name": "Invoice Status"
+      },
+      {
+       "column_id": "9e7db31e-f504-4c05-a143-344823cdc47d",
+       "description": "The total monetary value associated with this invoice, denominated specifically in United States Dollars (USD).",
+       "id": "bdd1f962-c97b-4994-822e-046e6f7da2e0",
+       "matches": [
+        {
+         "id": "acme.billing.Invoice::acme.billing.TotalAmountUsd",
+         "ontology": "com.acme/acme-concepts",
+         "status": "certified",
+         "version": "0.1.0"
+        }
+       ],
+       "name": "Total Amount USD"
+      }
+     ],
+     "description": "Represents a bill or statement of charges issued to a customer.",
+     "id": "a1be7536-b807-49ca-a179-cbf3064ee679",
+     "matches": [
+      {
+       "id": "acme.billing.Invoice",
+       "ontology": "com.acme/acme-concepts",
+       "status": "certified",
+       "version": "0.1.0"
+      }
+     ],
+     "name": "Invoice",
+     "represents": [
+      "fa164d93-09f7-43ef-9f2e-828080cc7598"
+     ]
+    },
+    {
+     "columns_attributes": [
+      {
+       "column_id": "aac00aa8-aa4b-4204-8767-76fb8d2de285",
+       "description": "The numeric price displayed as decimals, indicating the charge per single item prior to multiplying by quantity.",
+       "id": "66bb8a3f-63e0-4768-a9d3-00f8ce826fde",
+       "name": "Unit Price"
+      },
+      {
+       "column_id": "5aafd6a2-202e-46de-af0b-3a816d9e1d3e",
+       "description": "The textual title representing the specific music track or album sold on this invoice line item.",
+       "id": "6d6ad76f-e538-457e-ba3a-c9deef3dd6be",
+       "name": "Item Name"
+      },
+      {
+       "column_id": "d7b61229-06df-4081-b8db-9135e390e66a",
+       "description": "The musical style category, such as Rock or Metal, classifying the type of product purchased in this row.",
+       "id": "a05e9c0a-78d9-447d-a9bc-feac1e13d677",
+       "name": "Genre"
+      },
+      {
+       "column_id": "b7899a5e-0f1e-4ca8-bb1b-3d77f6e2af3c",
+       "description": "This numeric quantity indicates how many copies of the selected product were acquired during this purchase event.",
+       "id": "acbd0eff-bc65-4831-842b-4b6c62a87d17",
+       "matches": [
+        {
+         "id": "acme.billing.InvoiceLineItem::acme.billing.Quantity",
+         "ontology": "com.acme/acme-concepts",
+         "status": "rejected",
+         "version": "0.1.0"
+        }
+       ],
+       "name": "Quantity"
+      },
+      {
+       "column_id": "41fd01a8-22e3-46ff-9ca8-dbd95cc7bbc8",
+       "description": "This sequential integer acts as the unique business identifier distinguishing each specific product entry on an invoice.",
+       "id": "fa382e3f-e372-4f3e-be25-4282dca1b2cc",
+       "matches": [
+        {
+         "id": "acme.billing.InvoiceLineItem::acme.billing.LineItemId",
+         "ontology": "com.acme/acme-concepts",
+         "status": "suggested",
+         "version": "0.1.0"
+        }
+       ],
+       "name": "Line Item ID"
+      }
+     ],
+     "description": "Represents individual line items on an invoice, including product details and transaction quantities/prices.",
+     "id": "d0f854db-8fde-4384-801e-4153e7a58bf4",
+     "matches": [
+      {
+       "id": "acme.billing.InvoiceLineItem",
+       "ontology": "com.acme/acme-concepts",
+       "status": "suggested",
+       "version": "0.1.0"
+      }
+     ],
+     "name": "Invoice Line Item",
+     "represents": [
+      "59eea750-ef0c-4553-a2c3-1358baf53cf8"
+     ]
+    },
+    {
+     "columns_attributes": [
+      {
+       "column_id": "f75c297e-3069-485e-a4df-2008af2fee30",
+       "description": "This text field indicates the specific job function or title assigned to an employee in the organizational hierarchy.",
+       "id": "622b3af3-d3f5-43e5-9e7d-bfe583784777",
+       "name": "Job Title"
+      },
+      {
+       "column_id": "6ecb402a-093b-4767-9495-b2525d8025ea",
+       "description": "This attribute indicates the physical city where an employee is geographically located and assigned to conduct business.",
+       "id": "66a5cddb-a3f1-4f54-9068-771192a29257",
+       "name": "Office City"
+      },
+      {
+       "column_id": "6e266728-433b-47c9-bd2d-d8d9cebb1624",
+       "description": "This text attribute stores the full names of all individuals working for or linked to the organization.",
+       "id": "9484dc65-12df-4ca8-aa08-096c4db514b1",
+       "matches": [
+        {
+         "id": "acme.sales.SalesRepresentative::acme.sales.FullName",
+         "ontology": "com.acme/acme-concepts",
+         "status": "certified",
+         "version": "0.1.0"
+        }
+       ],
+       "name": "Full Name"
+      },
+      {
+       "column_id": "88db0e5b-f548-4946-8060-135370c850cb",
+       "description": "This unique integer ID distinguishes each representative record and links them to their assigned customer accounts.",
+       "id": "a765779f-0d43-4148-b488-687ac59b328b",
+       "name": "Representative ID"
+      }
+     ],
+     "description": "Represents the individuals employed as sales representatives within the organization.",
+     "id": "7c844e83-da52-4f2d-9c23-9a111570be0e",
+     "name": "Sales Representative",
+     "represents": [
+      "49ac9b26-d24a-40d9-aa03-ed23a7f2b666"
+     ]
+    },
+    {
+     "columns_attributes": [
+      {
+       "column_id": "cddcb72a-6bd4-4b40-8b96-176a561f07a4",
+       "description": "This field records the transaction monetary value in United States dollars formatted to exactly two decimal places.",
+       "id": "08a15302-461d-40fe-b71a-e8faf770dd1a",
+       "name": "amountUsd"
+      },
+      {
+       "column_id": "c6d3afd7-f368-42d7-93b2-e4fdcc52ea0c",
+       "description": "This field specifies the standard code identifying the nation associated with the transaction or account location.",
+       "id": "1dfadeb1-13cd-408b-a227-facfe13ea972",
+       "name": "Country Code"
+      },
+      {
+       "column_id": "390c1038-0e6a-4bef-9b2c-3d7a04de8f77",
+       "description": "This field holds the unique alphanumeric code identifying a specific financial settlement transaction within the system.",
+       "id": "2e1170ea-1129-40a3-bfef-33466957cf1b",
+       "name": "Settlement Reference"
+      },
+      {
+       "column_id": "1f06a0c2-12ec-4a45-8e62-94db4b03eb63",
+       "description": "This value groups the record based on its broader geographical continental or regional classification.",
+       "id": "35122090-5c93-49ca-8c58-21ef669108f9",
+       "name": "World Region"
+      },
+      {
+       "column_id": "3c9773b1-0e7f-4bd4-98cf-d42c89cfca9a",
+       "description": "This integer uniquely identifies the specific sales invoice record associated with this particular financial settlement exception.",
+       "id": "4664b54d-b3f6-469e-8dbc-0e333bc206cf",
+       "name": "invoiceId"
+      },
+      {
+       "column_id": "f50735b0-08c0-4b33-914c-ad24f7856497",
+       "description": "This attribute captures the final resolution status resulting from the execution of a specific settlement process.",
+       "id": "7ac888b5-2d4c-4db5-9f68-6cfc30d251a3",
+       "name": "Exception Outcome"
+      },
+      {
+       "column_id": "97e32822-16a4-4662-928f-5d703465081d",
+       "description": "This column specifies the calendar date when the settlement outcome was officially determined or recorded in the system.",
+       "id": "95f9ac13-e9da-4684-9f67-6934c5954670",
+       "name": "Outcome Date"
+      },
+      {
+       "column_id": "1c127ace-6478-4cd0-b3fb-d436756dad7c",
+       "description": "This field holds the descriptive label used to identify the specific financial account participating in this settlement transaction.",
+       "id": "9d2a55f2-1949-45aa-9ec0-30fdd941f9ff",
+       "name": "Account Name"
+      },
+      {
+       "column_id": "65d70551-bdcf-4fd9-906a-65dbcf655d33",
+       "description": "This integer uniquely identifies the specific customer account linked to the sales invoice involved in this settlement exception.",
+       "id": "f36be2dd-20f5-4103-91f0-5d0de029a162",
+       "name": "customerId"
+      }
+     ],
+     "description": "Records of exceptions related to financial settlement transactions and their resolution details.",
+     "id": "5ad32f9e-50ea-47b6-ba44-7a75ae6cbc60",
+     "name": "Settlement Exceptions",
+     "represents": [
+      "69e2119b-d122-411b-a68d-eabb36bd14a9"
+     ]
+    }
+   ]
+  },
+  "zones": []
+ },
+ "reference_ontologies": [
+  {
+   "description": "",
+   "id": "8a6f1c2e-0000-4000-8000-000000000001",
+   "name": "com.acme/acme-concepts",
+   "revision": 1,
+   "term_count": 5,
+   "terms": [
+    {
+     "attributes": [
+      {
+       "datatype": "text",
+       "description": "The registered name of a person or organisation.",
+       "id": "8a6f1c2e-0000-4000-8002-000000000014",
+       "imported_id": "acme.party.Customer::acme.party.PartyName",
+       "name": "Party Name",
+       "reference_term_id": "8a6f1c2e-0000-4000-8001-000000000003",
+       "required": true
+      },
+      {
+       "datatype": "text",
+       "description": "The two-letter ISO code of the country a party is based in.",
+       "id": "8a6f1c2e-0000-4000-8002-000000000015",
+       "imported_id": "acme.party.Customer::acme.party.CountryCode",
+       "name": "Country Code",
+       "reference_term_id": "8a6f1c2e-0000-4000-8001-000000000003",
+       "required": true
+      },
+      {
+       "datatype": "text",
+       "description": "The email address Acme uses to reach a party.",
+       "id": "8a6f1c2e-0000-4000-8002-000000000016",
+       "imported_id": "acme.party.Customer::acme.party.ContactEmail",
+       "name": "Contact Email",
+       "reference_term_id": "8a6f1c2e-0000-4000-8001-000000000003",
+       "required": false
+      },
+      {
+       "datatype": "integer",
+       "description": "Acme's number for a customer, used on every invoice sent to them.",
+       "id": "8a6f1c2e-0000-4000-8002-000000000017",
+       "imported_id": "acme.party.Customer::acme.party.CustomerId",
+       "name": "Customer Id",
+       "reference_term_id": "8a6f1c2e-0000-4000-8001-000000000003",
+       "required": true
+      },
+      {
+       "datatype": "text",
+       "description": "Whether a customer is a business or a consumer. One of: Business, Consumer.",
+       "id": "8a6f1c2e-0000-4000-8002-000000000018",
+       "imported_id": "acme.party.Customer::acme.party.MarketSegment",
+       "name": "Market Segment",
+       "reference_term_id": "8a6f1c2e-0000-4000-8001-000000000003",
+       "required": true
+      },
+      {
+       "datatype": "integer",
+       "description": "The number of days a customer has to pay an invoice.",
+       "id": "8a6f1c2e-0000-4000-8002-000000000019",
+       "imported_id": "acme.party.Customer::acme.party.PaymentTermsDays",
+       "name": "Payment Terms Days",
+       "reference_term_id": "8a6f1c2e-0000-4000-8001-000000000003",
+       "required": false
+      }
+     ],
+     "description": "A party that buys from Acme. A kind of Party.",
+     "id": "8a6f1c2e-0000-4000-8001-000000000003",
+     "imported_id": "acme.party.Customer",
+     "name": "Customer",
+     "synonyms": []
+    },
+    {
+     "attributes": [
+      {
+       "datatype": "integer",
+       "description": "Acme's number for an invoice.",
+       "id": "8a6f1c2e-0000-4000-8002-000000000001",
+       "imported_id": "acme.billing.Invoice::acme.billing.InvoiceId",
+       "name": "Invoice Id",
+       "reference_term_id": "8a6f1c2e-0000-4000-8001-000000000001",
+       "required": true
+      },
+      {
+       "datatype": "integer",
+       "description": "Acme's number for a customer, used on every invoice sent to them.",
+       "id": "8a6f1c2e-0000-4000-8002-000000000002",
+       "imported_id": "acme.billing.Invoice::acme.party.CustomerId",
+       "name": "Customer Id",
+       "reference_term_id": "8a6f1c2e-0000-4000-8001-000000000001",
+       "required": true
+      },
+      {
+       "datatype": "date",
+       "description": "The date an invoice was issued.",
+       "id": "8a6f1c2e-0000-4000-8002-000000000003",
+       "imported_id": "acme.billing.Invoice::acme.billing.IssueDate",
+       "name": "Issue Date",
+       "reference_term_id": "8a6f1c2e-0000-4000-8001-000000000001",
+       "required": true
+      },
+      {
+       "datatype": "date",
+       "description": "The date an invoice must be paid by.",
+       "id": "8a6f1c2e-0000-4000-8002-000000000004",
+       "imported_id": "acme.billing.Invoice::acme.billing.DueDate",
+       "name": "Due Date",
+       "reference_term_id": "8a6f1c2e-0000-4000-8001-000000000001",
+       "required": true
+      },
+      {
+       "datatype": "text",
+       "description": "Where an invoice is in being paid. One of: Paid (P), Open (O), Void (V).",
+       "id": "8a6f1c2e-0000-4000-8002-000000000005",
+       "imported_id": "acme.billing.Invoice::acme.billing.InvoiceStatus",
+       "name": "Invoice Status",
+       "reference_term_id": "8a6f1c2e-0000-4000-8001-000000000001",
+       "required": true
+      },
+      {
+       "datatype": "numeric",
+       "description": "The total an invoice charges, in US dollars.",
+       "id": "8a6f1c2e-0000-4000-8002-000000000006",
+       "imported_id": "acme.billing.Invoice::acme.billing.TotalAmountUsd",
+       "name": "Total Amount Usd",
+       "reference_term_id": "8a6f1c2e-0000-4000-8001-000000000001",
+       "required": true
+      },
+      {
+       "datatype": "integer[]",
+       "description": "Acme's number for one line of an invoice.",
+       "id": "8a6f1c2e-0000-4000-8002-000000000007",
+       "imported_id": "acme.billing.Invoice::acme.billing.LineItemId",
+       "name": "Line Item Id",
+       "reference_term_id": "8a6f1c2e-0000-4000-8001-000000000001",
+       "required": true
+      }
+     ],
+     "description": "A bill Acme sends a customer.",
+     "id": "8a6f1c2e-0000-4000-8001-000000000001",
+     "imported_id": "acme.billing.Invoice",
+     "name": "Invoice",
+     "synonyms": []
+    },
+    {
+     "attributes": [
+      {
+       "datatype": "integer",
+       "description": "Acme's number for one line of an invoice.",
+       "id": "8a6f1c2e-0000-4000-8002-000000000008",
+       "imported_id": "acme.billing.InvoiceLineItem::acme.billing.LineItemId",
+       "name": "Line Item Id",
+       "reference_term_id": "8a6f1c2e-0000-4000-8001-000000000002",
+       "required": true
+      },
+      {
+       "datatype": "integer",
+       "description": "Acme's number for an invoice.",
+       "id": "8a6f1c2e-0000-4000-8002-000000000009",
+       "imported_id": "acme.billing.InvoiceLineItem::acme.billing.InvoiceId",
+       "name": "Invoice Id",
+       "reference_term_id": "8a6f1c2e-0000-4000-8001-000000000002",
+       "required": true
+      },
+      {
+       "datatype": "text",
+       "description": "The name of the track or album sold on a line of an invoice.",
+       "id": "8a6f1c2e-0000-4000-8002-000000000010",
+       "imported_id": "acme.billing.InvoiceLineItem::acme.billing.ItemName",
+       "name": "Item Name",
+       "reference_term_id": "8a6f1c2e-0000-4000-8001-000000000002",
+       "required": true
+      },
+      {
+       "datatype": "text",
+       "description": "",
+       "id": "8a6f1c2e-0000-4000-8002-000000000011",
+       "imported_id": "acme.billing.InvoiceLineItem::acme.billing.Genre",
+       "name": "Genre",
+       "reference_term_id": "8a6f1c2e-0000-4000-8001-000000000002",
+       "required": false
+      },
+      {
+       "datatype": "integer",
+       "description": "How many of an item were sold on a line of an invoice.",
+       "id": "8a6f1c2e-0000-4000-8002-000000000012",
+       "imported_id": "acme.billing.InvoiceLineItem::acme.billing.Quantity",
+       "name": "Quantity",
+       "reference_term_id": "8a6f1c2e-0000-4000-8001-000000000002",
+       "required": true
+      },
+      {
+       "datatype": "numeric",
+       "description": "The price of one item, in US dollars.",
+       "id": "8a6f1c2e-0000-4000-8002-000000000013",
+       "imported_id": "acme.billing.InvoiceLineItem::acme.billing.UnitPrice",
+       "name": "Unit Price",
+       "reference_term_id": "8a6f1c2e-0000-4000-8001-000000000002",
+       "required": true
+      }
+     ],
+     "description": "One line of an invoice: an item, how many were sold, and at what price.",
+     "id": "8a6f1c2e-0000-4000-8001-000000000002",
+     "imported_id": "acme.billing.InvoiceLineItem",
+     "name": "Invoice Line Item",
+     "synonyms": []
+    },
+    {
+     "attributes": [
+      {
+       "datatype": "text",
+       "description": "The registered name of a person or organisation.",
+       "id": "8a6f1c2e-0000-4000-8002-000000000020",
+       "imported_id": "acme.party.Party::acme.party.PartyName",
+       "name": "Party Name",
+       "reference_term_id": "8a6f1c2e-0000-4000-8001-000000000004",
+       "required": true
+      },
+      {
+       "datatype": "text",
+       "description": "The two-letter ISO code of the country a party is based in.",
+       "id": "8a6f1c2e-0000-4000-8002-000000000021",
+       "imported_id": "acme.party.Party::acme.party.CountryCode",
+       "name": "Country Code",
+       "reference_term_id": "8a6f1c2e-0000-4000-8001-000000000004",
+       "required": true
+      },
+      {
+       "datatype": "text",
+       "description": "The email address Acme uses to reach a party.",
+       "id": "8a6f1c2e-0000-4000-8002-000000000022",
+       "imported_id": "acme.party.Party::acme.party.ContactEmail",
+       "name": "Contact Email",
+       "reference_term_id": "8a6f1c2e-0000-4000-8001-000000000004",
+       "required": false
+      }
+     ],
+     "description": "A person or organisation Acme does business with.",
+     "id": "8a6f1c2e-0000-4000-8001-000000000004",
+     "imported_id": "acme.party.Party",
+     "name": "Party",
+     "synonyms": []
+    },
+    {
+     "attributes": [
+      {
+       "datatype": "integer",
+       "description": "Acme's number for a sales representative.",
+       "id": "8a6f1c2e-0000-4000-8002-000000000023",
+       "imported_id": "acme.sales.SalesRepresentative::acme.sales.RepresentativeId",
+       "name": "Representative Id",
+       "reference_term_id": "8a6f1c2e-0000-4000-8001-000000000005",
+       "required": true
+      },
+      {
+       "datatype": "text",
+       "description": "A person's full name, as they write it.",
+       "id": "8a6f1c2e-0000-4000-8002-000000000024",
+       "imported_id": "acme.sales.SalesRepresentative::acme.sales.FullName",
+       "name": "Full Name",
+       "reference_term_id": "8a6f1c2e-0000-4000-8001-000000000005",
+       "required": true
+      },
+      {
+       "datatype": "text",
+       "description": "The job a person does at Acme.",
+       "id": "8a6f1c2e-0000-4000-8002-000000000025",
+       "imported_id": "acme.sales.SalesRepresentative::acme.sales.JobTitle",
+       "name": "Job Title",
+       "reference_term_id": "8a6f1c2e-0000-4000-8001-000000000005",
+       "required": false
+      },
+      {
+       "datatype": "text",
+       "description": "The city of the office a person works from.",
+       "id": "8a6f1c2e-0000-4000-8002-000000000026",
+       "imported_id": "acme.sales.SalesRepresentative::acme.sales.OfficeCity",
+       "name": "Office City",
+       "reference_term_id": "8a6f1c2e-0000-4000-8001-000000000005",
+       "required": false
+      }
+     ],
+     "description": "A person at Acme who looks after customer accounts.",
+     "id": "8a6f1c2e-0000-4000-8001-000000000005",
+     "imported_id": "acme.sales.SalesRepresentative",
+     "name": "Sales Representative",
+     "synonyms": []
+    }
+   ],
+   "version": "0.1.0"
+  }
+ ],
+ "source": "http://localhost:37300",
+ "taken_at": "2026-11-29T01:22:53+00:00",
+ "terms": [
+  {
+   "certification": "partial",
+   "column_attributes": [
+    {
+     "certified": true,
+     "created": "2026-11-28T22:52:19.745487Z",
+     "created_by": null,
+     "created_by_user": null,
+     "datatype": "integer",
+     "description": "The unique numeric identifier assigned to distinguish each specific customer or business record within the system.",
+     "id": "bd45e3d8-e0b6-4066-a2b4-d7949c57cf4a",
+     "modified": "2026-11-29T00:50:46.570811Z",
+     "modified_by": "192ff29e-31d8-432f-9044-b59be81d3e2e",
+     "modified_by_user": {
+      "email": "admin@example.com",
+      "id": "192ff29e-31d8-432f-9044-b59be81d3e2e",
+      "name": "admin@example.com"
+     },
+     "name": "Account ID",
+     "primary_column": {
+      "column_name": "account_id",
+      "db_id": "1289b042-fad6-4564-9d18-05c09f5fdf71",
+      "id": "09151f01-d988-4eb8-a497-862a4d663386",
+      "schema_id": "4c01317a-37e2-4175-af71-4c3220795a02",
+      "table_id": "35268c9f-1fb9-4870-8b65-39978d345d3c",
+      "table_name": "accounts"
+     },
+     "referenced_columns": [],
+     "sample_values": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5"
+     ],
+     "source_column": "account_id",
+     "table_id": "35268c9f-1fb9-4870-8b65-39978d345d3c",
+     "tags": [],
+     "term_name": "Account",
+     "zones": []
+    },
+    {
+     "certified": true,
+     "created": "2026-11-28T22:52:19.756669Z",
+     "created_by": null,
+     "created_by_user": null,
+     "datatype": "text",
+     "description": "The registered legal or personal name representing the entity associated with the account.",
+     "id": "9590bc61-36ae-45d1-b4bd-e4126c08659f",
+     "modified": "2026-11-29T00:50:46.597680Z",
+     "modified_by": "192ff29e-31d8-432f-9044-b59be81d3e2e",
+     "modified_by_user": {
+      "email": "admin@example.com",
+      "id": "192ff29e-31d8-432f-9044-b59be81d3e2e",
+      "name": "admin@example.com"
+     },
+     "name": "Account Name",
+     "primary_column": {
+      "column_name": "account_name",
+      "db_id": "1289b042-fad6-4564-9d18-05c09f5fdf71",
+      "id": "3ce1de34-8905-4e41-b8e0-d6ae860ae78b",
+      "schema_id": "4c01317a-37e2-4175-af71-4c3220795a02",
+      "table_id": "35268c9f-1fb9-4870-8b65-39978d345d3c",
+      "table_name": "accounts"
+     },
+     "referenced_columns": [],
+     "sample_values": [
+      "Leonie Köhler",
+      "François Tremblay",
+      "Bjørn Hansen",
+      "JetBrains s.r.o."
+     ],
+     "source_column": "account_name",
+     "table_id": "35268c9f-1fb9-4870-8b65-39978d345d3c",
+     "tags": [],
+     "term_name": "Account",
+     "zones": []
+    },
+    {
+     "certified": true,
+     "created": "2026-11-28T22:52:19.785595Z",
+     "created_by": null,
+     "created_by_user": null,
+     "datatype": "text",
+     "description": "The category classifying the record as either an Individual or Business entity for segmentation.",
+     "id": "48279172-087f-4d03-9380-80e155fb4ce2",
+     "modified": "2026-11-29T00:50:46.617362Z",
+     "modified_by": "192ff29e-31d8-432f-9044-b59be81d3e2e",
+     "modified_by_user": {
+      "email": "admin@example.com",
+      "id": "192ff29e-31d8-432f-9044-b59be81d3e2e",
+      "name": "admin@example.com"
+     },
+     "name": "Account Type",
+     "primary_column": {
+      "column_name": "account_type",
+      "db_id": "1289b042-fad6-4564-9d18-05c09f5fdf71",
+      "id": "5deffad4-340e-487e-8474-c648a928ca6b",
+      "schema_id": "4c01317a-37e2-4175-af71-4c3220795a02",
+      "table_id": "35268c9f-1fb9-4870-8b65-39978d345d3c",
+      "table_name": "accounts"
+     },
+     "referenced_columns": [],
+     "sample_values": [
+      "Individual",
+      "Business"
+     ],
+     "source_column": "account_type",
+     "table_id": "35268c9f-1fb9-4870-8b65-39978d345d3c",
+     "tags": [],
+     "term_name": "Account",
+     "zones": []
+    },
+    {
+     "certified": false,
+     "created": "2026-11-28T22:52:19.775499Z",
+     "created_by": null,
+     "created_by_user": null,
+     "datatype": "text",
+     "description": "The primary metropolitan location where the account holder is principally based or situated.",
+     "id": "165f2c0a-5573-4327-8d7e-d8c0b9fbd68c",
+     "modified": null,
+     "modified_by": null,
+     "modified_by_user": null,
+     "name": "City",
+     "primary_column": {
+      "column_name": "city",
+      "db_id": "1289b042-fad6-4564-9d18-05c09f5fdf71",
+      "id": "38b6db72-6286-4507-a225-f8399123891a",
+      "schema_id": "4c01317a-37e2-4175-af71-4c3220795a02",
+      "table_id": "35268c9f-1fb9-4870-8b65-39978d345d3c",
+      "table_name": "accounts"
+     },
+     "referenced_columns": [],
+     "sample_values": [
+      "Prague",
+      "São Paulo",
+      "Mountain View",
+      "Berlin",
+      "Paris"
+     ],
+     "source_column": "city",
+     "table_id": "35268c9f-1fb9-4870-8b65-39978d345d3c",
+     "tags": [],
+     "term_name": "Account",
+     "zones": []
+    },
+    {
+     "certified": false,
+     "created": "2026-11-28T22:52:19.769554Z",
+     "created_by": null,
+     "created_by_user": null,
+     "datatype": "text",
+     "description": "The verified electronic address used to communicate with the designated account representative.",
+     "id": "2d016715-f395-4b66-9b15-2f1aad20b446",
+     "modified": null,
+     "modified_by": null,
+     "modified_by_user": null,
+     "name": "Contact Email",
+     "primary_column": {
+      "column_name": "contact_email",
+      "db_id": "1289b042-fad6-4564-9d18-05c09f5fdf71",
+      "id": "172ff2ca-1509-413e-9c09-50df944d8c25",
+      "schema_id": "4c01317a-37e2-4175-af71-4c3220795a02",
+      "table_id": "35268c9f-1fb9-4870-8b65-39978d345d3c",
+      "table_name": "accounts"
+     },
+     "referenced_columns": [],
+     "sample_values": [
+      "customer5@example.com",
+      "customer4@example.com",
+      "customer3@example.com",
+      "customer1@example.com",
+      "customer2@example.com"
+     ],
+     "source_column": "contact_email",
+     "table_id": "35268c9f-1fb9-4870-8b65-39978d345d3c",
+     "tags": [],
+     "term_name": "Account",
+     "zones": []
+    },
+    {
+     "certified": true,
+     "created": "2026-11-28T22:52:19.780474Z",
+     "created_by": null,
+     "created_by_user": null,
+     "datatype": "text",
+     "description": "The national jurisdiction associated with the primary address of the account holder.",
+     "id": "37e9e1ed-7605-4f70-a9bf-36d2b96a4f3b",
+     "modified": "2026-11-29T00:50:46.634687Z",
+     "modified_by": "192ff29e-31d8-432f-9044-b59be81d3e2e",
+     "modified_by_user": {
+      "email": "admin@example.com",
+      "id": "192ff29e-31d8-432f-9044-b59be81d3e2e",
+      "name": "admin@example.com"
+     },
+     "name": "Country",
+     "primary_column": {
+      "column_name": "country",
+      "db_id": "1289b042-fad6-4564-9d18-05c09f5fdf71",
+      "id": "ab26a71b-4d44-410a-a1a8-40411daeca24",
+      "schema_id": "4c01317a-37e2-4175-af71-4c3220795a02",
+      "table_id": "35268c9f-1fb9-4870-8b65-39978d345d3c",
+      "table_name": "accounts"
+     },
+     "referenced_columns": [],
+     "sample_values": [
+      "USA",
+      "Canada",
+      "Brazil",
+      "France",
+      "Germany"
+     ],
+     "source_column": "country",
+     "table_id": "35268c9f-1fb9-4870-8b65-39978d345d3c",
+     "tags": [],
+     "term_name": "Account",
+     "zones": []
+    },
+    {
+     "certified": false,
+     "created": "2026-11-28T22:52:19.764737Z",
+     "created_by": null,
+     "created_by_user": null,
+     "datatype": "text",
+     "description": "The named individual responsible for managing all official communications regarding this record.",
+     "id": "9dd7a4cd-a2f0-448c-85a8-4ba239ef9c77",
+     "modified": null,
+     "modified_by": null,
+     "modified_by_user": null,
+     "name": "Primary Contact",
+     "primary_column": {
+      "column_name": "primary_contact",
+      "db_id": "1289b042-fad6-4564-9d18-05c09f5fdf71",
+      "id": "5e6a76ef-7531-4db7-b504-f3d09d294a36",
+      "schema_id": "4c01317a-37e2-4175-af71-4c3220795a02",
+      "table_id": "35268c9f-1fb9-4870-8b65-39978d345d3c",
+      "table_name": "accounts"
+     },
+     "referenced_columns": [],
+     "sample_values": [
+      "Luís Gonçalves",
+      "Leonie Köhler",
+      "François Tremblay",
+      "Bjørn Hansen",
+      "František Wichterlová"
+     ],
+     "source_column": "primary_contact",
+     "table_id": "35268c9f-1fb9-4870-8b65-39978d345d3c",
+     "tags": [],
+     "term_name": "Account",
+     "zones": []
+    }
+   ],
+   "description": "Core entity representing customer or business accounts.",
+   "description_certified": true,
+   "detail": {
+    "certification": "partial",
+    "created": "2026-11-28T22:52:19.711238Z",
+    "created_by": null,
+    "created_by_user": null,
+    "description": "Core entity representing customer or business accounts.",
+    "description_certified": true,
+    "id": "fba01148-6920-4d05-8127-1eb59be18aac",
+    "modified": "2026-11-29T00:50:46.526131Z",
+    "modified_by": "192ff29e-31d8-432f-9044-b59be81d3e2e",
+    "modified_by_user": {
+     "email": "admin@example.com",
+     "id": "192ff29e-31d8-432f-9044-b59be81d3e2e",
+     "name": "admin@example.com"
+    },
+    "name": "Account",
+    "name_certified": true,
+    "owner_id": null,
+    "related_terms": [
+     {
+      "description": "Represents the individuals employed as sales representatives within the organization.",
+      "id": "7c844e83-da52-4f2d-9c23-9a111570be0e",
+      "name": "Sales Representative"
+     }
+    ],
+    "synonyms": [],
+    "table_count": 1,
+    "tables": [
+     {
+      "db_id": "1289b042-fad6-4564-9d18-05c09f5fdf71",
+      "id": "35268c9f-1fb9-4870-8b65-39978d345d3c",
+      "name": "accounts",
+      "schema_id": "4c01317a-37e2-4175-af71-4c3220795a02"
+     }
+    ],
+    "tags": [],
+    "zones": []
+   },
+   "id": "fba01148-6920-4d05-8127-1eb59be18aac",
+   "name": "Account",
+   "name_certified": true,
+   "owner_id": null,
+   "schema_names": [
+    "crm"
+   ],
+   "sql_attributes": [],
+   "synonyms": [],
+   "tags": [],
+   "zones": []
+  },
+  {
+   "certification": "pending",
+   "column_attributes": [
+    {
+     "certified": false,
+     "created": "2026-11-29T01:19:26.050922Z",
+     "created_by": null,
+     "datatype": "VARCHAR",
+     "description": "This text string represents the formal name used to identify the specific customer entity within the sales system.",
+     "id": "1e9fbb05-4fa3-4382-b394-2b7413b35451",
+     "modified": null,
+     "modified_by": null,
+     "name": "Account Name",
+     "primary_column": {
+      "column_name": "account_name",
+      "db_id": "689c1604-c122-4e15-9d63-2b549a821791",
+      "id": "060a3457-ab8b-447f-9156-ecc497ae2f0a",
+      "schema_id": "7c3a82ab-a137-43a4-8599-6af2d1457e93",
+      "table_id": "edd6c13c-ba16-4dea-b079-a2c6ee125213",
+      "table_name": "account_revenue"
+     },
+     "referenced_columns": [],
+     "sample_values": null,
+     "source_column": "account_name",
+     "table_id": "edd6c13c-ba16-4dea-b079-a2c6ee125213",
+     "tags": [],
+     "term_name": "Account Revenue",
+     "zones": []
+    },
+    {
+     "certified": false,
+     "created": "2026-11-29T01:19:26.065600Z",
+     "created_by": null,
+     "datatype": "VARCHAR",
+     "description": "This value indicates the geographic location of the account using a standardized regional identifier format.",
+     "id": "3ca967bc-e562-4eb6-889c-5d0dfad7a265",
+     "modified": null,
+     "modified_by": null,
+     "name": "Country Code",
+     "primary_column": {
+      "column_name": "country_code",
+      "db_id": "689c1604-c122-4e15-9d63-2b549a821791",
+      "id": "e2639613-240b-47f3-bde0-495cf06a9843",
+      "schema_id": "7c3a82ab-a137-43a4-8599-6af2d1457e93",
+      "table_id": "edd6c13c-ba16-4dea-b079-a2c6ee125213",
+      "table_name": "account_revenue"
+     },
+     "referenced_columns": [],
+     "sample_values": null,
+     "source_column": "country_code",
+     "table_id": "edd6c13c-ba16-4dea-b079-a2c6ee125213",
+     "tags": [],
+     "term_name": "Account Revenue",
+     "zones": []
+    },
+    {
+     "certified": false,
+     "created": "2026-11-29T01:21:11.603927Z",
+     "created_by": null,
+     "datatype": "INTEGER",
+     "description": "This integer serves as the unique business key identifying the specific customer entity associated with this account revenue record.",
+     "id": "1c7d049f-6eb1-4ae2-89f0-8d10d3fcccc8",
+     "modified": null,
+     "modified_by": null,
+     "name": "customerId",
+     "primary_column": {
+      "column_name": "customer_id",
+      "db_id": "689c1604-c122-4e15-9d63-2b549a821791",
+      "id": "364ae0c4-5601-46dd-b885-52605de0764a",
+      "schema_id": "7c3a82ab-a137-43a4-8599-6af2d1457e93",
+      "table_id": "edd6c13c-ba16-4dea-b079-a2c6ee125213",
+      "table_name": "account_revenue"
+     },
+     "referenced_columns": [],
+     "sample_values": null,
+     "source_column": "customer_id",
+     "table_id": "edd6c13c-ba16-4dea-b079-a2c6ee125213",
+     "tags": [],
+     "term_name": "Account Revenue",
+     "zones": []
+    },
+    {
+     "certified": false,
+     "created": "2026-11-29T01:19:26.061189Z",
+     "created_by": null,
+     "datatype": "VARCHAR",
+     "description": "This attribute classifies accounts into distinct market groups or business tiers for organizational segmentation purposes.",
+     "id": "c9664633-7aa1-45f6-9193-628bc21cdabf",
+     "modified": null,
+     "modified_by": null,
+     "name": "Market Segment",
+     "primary_column": {
+      "column_name": "segment",
+      "db_id": "689c1604-c122-4e15-9d63-2b549a821791",
+      "id": "548363f7-a31a-45fc-91f6-894d7f279b8c",
+      "schema_id": "7c3a82ab-a137-43a4-8599-6af2d1457e93",
+      "table_id": "edd6c13c-ba16-4dea-b079-a2c6ee125213",
+      "table_name": "account_revenue"
+     },
+     "referenced_columns": [],
+     "sample_values": null,
+     "source_column": "segment",
+     "table_id": "edd6c13c-ba16-4dea-b079-a2c6ee125213",
+     "tags": [],
+     "term_name": "Account Revenue",
+     "zones": []
+    },
+    {
+     "certified": false,
+     "created": "2026-11-29T01:19:26.070856Z",
+     "created_by": null,
+     "datatype": "DECIMAL(12,2)",
+     "description": "This decimal(12,2) value records the precise monetary amount of income formally acknowledged in financial reporting.",
+     "id": "da3e4f18-3bb8-4b35-bd5a-1c7b3ccd3082",
+     "modified": null,
+     "modified_by": null,
+     "name": "Recognised Revenue",
+     "primary_column": {
+      "column_name": "recognised_revenue",
+      "db_id": "689c1604-c122-4e15-9d63-2b549a821791",
+      "id": "ab0c8d7f-4192-4359-a0d0-b27fb5b6b2fc",
+      "schema_id": "7c3a82ab-a137-43a4-8599-6af2d1457e93",
+      "table_id": "edd6c13c-ba16-4dea-b079-a2c6ee125213",
+      "table_name": "account_revenue"
+     },
+     "referenced_columns": [],
+     "sample_values": null,
+     "source_column": "recognised_revenue",
+     "table_id": "edd6c13c-ba16-4dea-b079-a2c6ee125213",
+     "tags": [],
+     "term_name": "Account Revenue",
+     "zones": []
+    },
+    {
+     "certified": false,
+     "created": "2026-11-29T01:19:26.056036Z",
+     "created_by": null,
+     "datatype": "VARCHAR",
+     "description": "This text field specifies the employee assigned to manage and maintain the associated customer account relationship.",
+     "id": "321e6ac5-c9f3-4a73-8398-9b5d53114ae9",
+     "modified": null,
+     "modified_by": null,
+     "name": "Sales Representative",
+     "primary_column": {
+      "column_name": "sales_rep",
+      "db_id": "689c1604-c122-4e15-9d63-2b549a821791",
+      "id": "85533221-390f-4f15-ae99-18404b19a585",
+      "schema_id": "7c3a82ab-a137-43a4-8599-6af2d1457e93",
+      "table_id": "edd6c13c-ba16-4dea-b079-a2c6ee125213",
+      "table_name": "account_revenue"
+     },
+     "referenced_columns": [],
+     "sample_values": null,
+     "source_column": "sales_rep",
+     "table_id": "edd6c13c-ba16-4dea-b079-a2c6ee125213",
+     "tags": [],
+     "term_name": "Account Revenue",
+     "zones": []
+    }
+   ],
+   "description": "Represents the financial performance and key attributes of customer accounts.",
+   "description_certified": false,
+   "detail": {
+    "certification": "pending",
+    "created": "2026-11-29T01:19:26.040624Z",
+    "created_by": null,
+    "description": "Represents the financial performance and key attributes of customer accounts.",
+    "description_certified": false,
+    "id": "c40e9fb8-6b04-41dd-8c8b-138a5e55dbc8",
+    "modified": null,
+    "modified_by": null,
+    "name": "Account Revenue",
+    "name_certified": false,
+    "owner_id": null,
+    "related_terms": [],
+    "synonyms": [],
+    "table_count": 1,
+    "tables": [
+     {
+      "db_id": "689c1604-c122-4e15-9d63-2b549a821791",
+      "id": "edd6c13c-ba16-4dea-b079-a2c6ee125213",
+      "name": "account_revenue",
+      "schema_id": "7c3a82ab-a137-43a4-8599-6af2d1457e93"
+     }
+    ],
+    "tags": [],
+    "zones": []
+   },
+   "id": "c40e9fb8-6b04-41dd-8c8b-138a5e55dbc8",
+   "name": "Account Revenue",
+   "name_certified": false,
+   "owner_id": null,
+   "schema_names": [
+    "questions"
+   ],
+   "sql_attributes": [],
+   "synonyms": [],
+   "tags": [],
+   "zones": []
+  },
+  {
+   "certification": "partial",
+   "column_attributes": [
+    {
+     "certified": true,
+     "created": "2026-11-28T23:00:13.801114Z",
+     "created_by": null,
+     "created_by_user": null,
+     "datatype": "text",
+     "description": "The full legal or registered name of the entity responsible for payment obligations on this account.",
+     "id": "a5f35b5f-22fa-42e5-a1cb-d3231bfd10f6",
+     "modified": "2026-11-29T00:50:46.737406Z",
+     "modified_by": "192ff29e-31d8-432f-9044-b59be81d3e2e",
+     "modified_by_user": {
+      "email": "admin@example.com",
+      "id": "192ff29e-31d8-432f-9044-b59be81d3e2e",
+      "name": "admin@example.com"
+     },
+     "name": "Billing Name",
+     "primary_column": null,
+     "referenced_columns": [],
+     "sample_values": null,
+     "source_column": "billing_name",
+     "table_id": "55070064-3660-4cb1-8177-50a65bf007e2",
+     "tags": [],
+     "term_name": "Customer",
+     "zones": []
+    },
+    {
+     "certified": true,
+     "created": "2026-11-28T23:00:13.807413Z",
+     "created_by": null,
+     "created_by_user": null,
+     "datatype": "character",
+     "description": "A standardized two-letter code indicating the country location where the customer is primarily based.",
+     "id": "11988fe6-5e24-45aa-a7e7-66eca41ea11b",
+     "modified": "2026-11-29T00:50:46.700977Z",
+     "modified_by": "192ff29e-31d8-432f-9044-b59be81d3e2e",
+     "modified_by_user": {
+      "email": "admin@example.com",
+      "id": "192ff29e-31d8-432f-9044-b59be81d3e2e",
+      "name": "admin@example.com"
+     },
+     "name": "Country Code",
+     "primary_column": {
+      "column_name": "iso_country",
+      "db_id": "3050069e-dfe0-4fa2-a9ef-4c78f9d1cd3e",
+      "id": "84df6e65-b136-46d1-8926-fcf3cf0723ee",
+      "schema_id": "286d7689-c5c1-448e-838e-b3d3c3cb276d",
+      "table_id": "55070064-3660-4cb1-8177-50a65bf007e2",
+      "table_name": "customers"
+     },
+     "referenced_columns": [],
+     "sample_values": [
+      "US",
+      "CA",
+      "BR",
+      "FR",
+      "DE"
+     ],
+     "source_column": "iso_country",
+     "table_id": "55070064-3660-4cb1-8177-50a65bf007e2",
+     "tags": [],
+     "term_name": "Customer",
+     "zones": []
+    },
+    {
+     "certified": true,
+     "created": "2026-11-28T23:00:13.794532Z",
+     "created_by": null,
+     "created_by_user": null,
+     "datatype": "integer",
+     "description": "The unique sequential integer identifier assigned to each customer, linking the account to its associated invoices.",
+     "id": "f9698e6c-a415-463c-bd6b-56e3fae748a8",
+     "modified": "2026-11-29T00:50:46.682520Z",
+     "modified_by": "192ff29e-31d8-432f-9044-b59be81d3e2e",
+     "modified_by_user": {
+      "email": "admin@example.com",
+      "id": "192ff29e-31d8-432f-9044-b59be81d3e2e",
+      "name": "admin@example.com"
+     },
+     "name": "Customer ID",
+     "primary_column": {
+      "column_name": "cust_no",
+      "db_id": "3050069e-dfe0-4fa2-a9ef-4c78f9d1cd3e",
+      "id": "484dc188-d06c-4127-bef1-9ea92899c68f",
+      "schema_id": "286d7689-c5c1-448e-838e-b3d3c3cb276d",
+      "table_id": "55070064-3660-4cb1-8177-50a65bf007e2",
+      "table_name": "customers"
+     },
+     "referenced_columns": [
+      {
+       "column_name": "cust_no",
+       "db_id": "3050069e-dfe0-4fa2-a9ef-4c78f9d1cd3e",
+       "id": "80a31903-d720-460a-950d-31fa624b473c",
+       "schema_id": "286d7689-c5c1-448e-838e-b3d3c3cb276d",
+       "table_id": "fa164d93-09f7-43ef-9f2e-828080cc7598",
+       "table_name": "invoices"
+      }
+     ],
+     "sample_values": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5"
+     ],
+     "source_column": "cust_no",
+     "table_id": "55070064-3660-4cb1-8177-50a65bf007e2",
+     "tags": [],
+     "term_name": "Customer",
+     "zones": []
+    },
+    {
+     "certified": false,
+     "created": "2026-11-29T01:15:02.921386Z",
+     "created_by": null,
+     "created_by_user": null,
+     "datatype": "text",
+     "description": "The official registered name of a customer used to identify them for binding legal agreements.",
+     "id": "d7fcb63a-056c-41dd-bbc9-259ce0f8d383",
+     "modified": null,
+     "modified_by": null,
+     "modified_by_user": null,
+     "name": "legalName",
+     "primary_column": {
+      "column_name": "legal_name",
+      "db_id": "3050069e-dfe0-4fa2-a9ef-4c78f9d1cd3e",
+      "id": "730a562a-00c5-45ed-bcea-1fc423444b54",
+      "schema_id": "286d7689-c5c1-448e-838e-b3d3c3cb276d",
+      "table_id": "55070064-3660-4cb1-8177-50a65bf007e2",
+      "table_name": "customers"
+     },
+     "referenced_columns": [],
+     "sample_values": null,
+     "source_column": "legal_name",
+     "table_id": "55070064-3660-4cb1-8177-50a65bf007e2",
+     "tags": [],
+     "term_name": "Customer",
+     "zones": []
+    },
+    {
+     "certified": true,
+     "created": "2026-11-28T23:00:13.819045Z",
+     "created_by": null,
+     "created_by_user": null,
+     "datatype": "text",
+     "description": "Indicates the market segment classification specifying whether the account serves business-to-consumer or business-to-business needs.",
+     "id": "56328675-3cab-49e0-8b9e-8d575b3fc1d9",
+     "modified": "2026-11-29T00:50:46.719221Z",
+     "modified_by": "192ff29e-31d8-432f-9044-b59be81d3e2e",
+     "modified_by_user": {
+      "email": "admin@example.com",
+      "id": "192ff29e-31d8-432f-9044-b59be81d3e2e",
+      "name": "admin@example.com"
+     },
+     "name": "Market Segment",
+     "primary_column": {
+      "column_name": "cust_class",
+      "db_id": "3050069e-dfe0-4fa2-a9ef-4c78f9d1cd3e",
+      "id": "35be3bfb-904e-47a9-ae63-6ffc9dfd5d8b",
+      "schema_id": "286d7689-c5c1-448e-838e-b3d3c3cb276d",
+      "table_id": "55070064-3660-4cb1-8177-50a65bf007e2",
+      "table_name": "customers"
+     },
+     "referenced_columns": [],
+     "sample_values": [
+      "B2C",
+      "B2B"
+     ],
+     "source_column": "cust_class",
+     "table_id": "55070064-3660-4cb1-8177-50a65bf007e2",
+     "tags": [],
+     "term_name": "Customer",
+     "zones": []
+    },
+    {
+     "certified": false,
+     "created": "2026-11-28T23:00:13.825343Z",
+     "created_by": null,
+     "created_by_user": null,
+     "datatype": "integer",
+     "description": "The number of days permitted for a customer to settle outstanding invoice balances after issuance.",
+     "id": "1d38c5c2-0c47-4dd3-b153-db6674547cba",
+     "modified": null,
+     "modified_by": null,
+     "modified_by_user": null,
+     "name": "Payment Terms Days",
+     "primary_column": {
+      "column_name": "payment_terms_days",
+      "db_id": "3050069e-dfe0-4fa2-a9ef-4c78f9d1cd3e",
+      "id": "70d2303f-aef2-4845-925e-e8e56b64fd5c",
+      "schema_id": "286d7689-c5c1-448e-838e-b3d3c3cb276d",
+      "table_id": "55070064-3660-4cb1-8177-50a65bf007e2",
+      "table_name": "customers"
+     },
+     "referenced_columns": [],
+     "sample_values": [
+      "14",
+      "30"
+     ],
+     "source_column": "payment_terms_days",
+     "table_id": "55070064-3660-4cb1-8177-50a65bf007e2",
+     "tags": [],
+     "term_name": "Customer",
+     "zones": []
+    }
+   ],
+   "description": "The primary entity representing individuals or organizations that purchase goods or services.",
+   "description_certified": true,
+   "detail": {
+    "certification": "partial",
+    "created": "2026-11-28T23:00:13.783919Z",
+    "created_by": null,
+    "created_by_user": null,
+    "description": "The primary entity representing individuals or organizations that purchase goods or services.",
+    "description_certified": true,
+    "id": "102638a8-eed5-492b-ba46-ffc19a998589",
+    "modified": "2026-11-29T00:50:46.651550Z",
+    "modified_by": "192ff29e-31d8-432f-9044-b59be81d3e2e",
+    "modified_by_user": {
+     "email": "admin@example.com",
+     "id": "192ff29e-31d8-432f-9044-b59be81d3e2e",
+     "name": "admin@example.com"
+    },
+    "name": "Customer",
+    "name_certified": true,
+    "owner_id": null,
+    "related_terms": [
+     {
+      "description": "Represents a bill or statement of charges issued to a customer.",
+      "id": "a1be7536-b807-49ca-a179-cbf3064ee679",
+      "name": "Invoice"
+     }
+    ],
+    "synonyms": [],
+    "table_count": 1,
+    "tables": [
+     {
+      "db_id": "3050069e-dfe0-4fa2-a9ef-4c78f9d1cd3e",
+      "id": "55070064-3660-4cb1-8177-50a65bf007e2",
+      "name": "customers",
+      "schema_id": "286d7689-c5c1-448e-838e-b3d3c3cb276d"
+     }
+    ],
+    "tags": [],
+    "zones": []
+   },
+   "id": "102638a8-eed5-492b-ba46-ffc19a998589",
+   "name": "Customer",
+   "name_certified": true,
+   "owner_id": null,
+   "schema_names": [
+    "billing"
+   ],
+   "sql_attributes": [],
+   "synonyms": [],
+   "tags": [],
+   "zones": []
+  },
+  {
+   "certification": "certified",
+   "column_attributes": [
+    {
+     "certified": true,
+     "created": "2026-11-28T23:00:14.119086Z",
+     "created_by": null,
+     "created_by_user": null,
+     "datatype": "character",
+     "description": "The standardized two-character country code representing the specific location where the customer is billed for goods or services.",
+     "id": "9b76917b-2bcc-4973-a6a5-6987fb3c2cd9",
+     "modified": "2026-11-29T00:50:46.868007Z",
+     "modified_by": "192ff29e-31d8-432f-9044-b59be81d3e2e",
+     "modified_by_user": {
+      "email": "admin@example.com",
+      "id": "192ff29e-31d8-432f-9044-b59be81d3e2e",
+      "name": "admin@example.com"
+     },
+     "name": "Billing Country Code",
+     "primary_column": {
+      "column_name": "bill_iso_country",
+      "db_id": "3050069e-dfe0-4fa2-a9ef-4c78f9d1cd3e",
+      "id": "153210d0-00c8-41c7-9d5a-aa673d403701",
+      "schema_id": "286d7689-c5c1-448e-838e-b3d3c3cb276d",
+      "table_id": "fa164d93-09f7-43ef-9f2e-828080cc7598",
+      "table_name": "invoices"
+     },
+     "referenced_columns": [],
+     "sample_values": [
+      "US",
+      "CA",
+      "FR",
+      "BR",
+      "DE"
+     ],
+     "source_column": "bill_iso_country",
+     "table_id": "fa164d93-09f7-43ef-9f2e-828080cc7598",
+     "tags": [],
+     "term_name": "Invoice",
+     "zones": []
+    },
+    {
+     "certified": true,
+     "created": "2026-11-28T23:00:14.116071Z",
+     "created_by": null,
+     "created_by_user": null,
+     "datatype": "date",
+     "description": "The deadline date by which payment for this invoice must be received, formatted as YYYY-MM-DD.",
+     "id": "78e24a63-bc7d-4e29-9d9c-0da6e2f2d542",
+     "modified": "2026-11-29T00:50:46.849854Z",
+     "modified_by": "192ff29e-31d8-432f-9044-b59be81d3e2e",
+     "modified_by_user": {
+      "email": "admin@example.com",
+      "id": "192ff29e-31d8-432f-9044-b59be81d3e2e",
+      "name": "admin@example.com"
+     },
+     "name": "Due Date",
+     "primary_column": {
+      "column_name": "due_on",
+      "db_id": "3050069e-dfe0-4fa2-a9ef-4c78f9d1cd3e",
+      "id": "fb95fd39-1487-4efa-9995-63b1f0ebb132",
+      "schema_id": "286d7689-c5c1-448e-838e-b3d3c3cb276d",
+      "table_id": "fa164d93-09f7-43ef-9f2e-828080cc7598",
+      "table_name": "invoices"
+     },
+     "referenced_columns": [],
+     "sample_values": null,
+     "source_column": "due_on",
+     "table_id": "fa164d93-09f7-43ef-9f2e-828080cc7598",
+     "tags": [],
+     "term_name": "Invoice",
+     "zones": []
+    },
+    {
+     "certified": true,
+     "created": "2026-11-28T23:00:14.109772Z",
+     "created_by": null,
+     "created_by_user": null,
+     "datatype": "integer",
+     "description": "A unique integer sequence number identifying individual invoices and linking them to associated transaction line items.",
+     "id": "926f6b6e-44c8-40a6-89a8-d3a00a6524ce",
+     "modified": "2026-11-29T00:50:46.791067Z",
+     "modified_by": "192ff29e-31d8-432f-9044-b59be81d3e2e",
+     "modified_by_user": {
+      "email": "admin@example.com",
+      "id": "192ff29e-31d8-432f-9044-b59be81d3e2e",
+      "name": "admin@example.com"
+     },
+     "name": "Invoice ID",
+     "primary_column": {
+      "column_name": "inv_id",
+      "db_id": "3050069e-dfe0-4fa2-a9ef-4c78f9d1cd3e",
+      "id": "f5baeb77-7182-425d-8bbe-a555b57380b1",
+      "schema_id": "286d7689-c5c1-448e-838e-b3d3c3cb276d",
+      "table_id": "fa164d93-09f7-43ef-9f2e-828080cc7598",
+      "table_name": "invoices"
+     },
+     "referenced_columns": [
+      {
+       "column_name": "inv_id",
+       "db_id": "3050069e-dfe0-4fa2-a9ef-4c78f9d1cd3e",
+       "id": "5afaf373-ab06-4373-9951-6bc35981c1a6",
+       "schema_id": "286d7689-c5c1-448e-838e-b3d3c3cb276d",
+       "table_id": "59eea750-ef0c-4553-a2c3-1358baf53cf8",
+       "table_name": "invoice_lines"
+      }
+     ],
+     "sample_values": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5"
+     ],
+     "source_column": "inv_id",
+     "table_id": "fa164d93-09f7-43ef-9f2e-828080cc7598",
+     "tags": [],
+     "term_name": "Invoice",
+     "zones": []
+    },
+    {
+     "certified": true,
+     "created": "2026-11-28T23:00:14.125437Z",
+     "created_by": null,
+     "created_by_user": null,
+     "datatype": "character",
+     "description": "Invoice status code: P = paid, O = open (issued, not yet paid), V = void.",
+     "id": "b9b43c9e-104b-403c-9abf-cc72e0748878",
+     "modified": "2026-11-29T00:50:46.884522Z",
+     "modified_by": "192ff29e-31d8-432f-9044-b59be81d3e2e",
+     "modified_by_user": {
+      "email": "admin@example.com",
+      "id": "192ff29e-31d8-432f-9044-b59be81d3e2e",
+      "name": "admin@example.com"
+     },
+     "name": "Invoice Status",
+     "primary_column": {
+      "column_name": "status_cd",
+      "db_id": "3050069e-dfe0-4fa2-a9ef-4c78f9d1cd3e",
+      "id": "a9e7b0a7-7cf6-4e78-a006-d2eafef9708b",
+      "schema_id": "286d7689-c5c1-448e-838e-b3d3c3cb276d",
+      "table_id": "fa164d93-09f7-43ef-9f2e-828080cc7598",
+      "table_name": "invoices"
+     },
+     "referenced_columns": [],
+     "sample_values": [
+      "P",
+      "V",
+      "O"
+     ],
+     "source_column": "status_cd",
+     "table_id": "fa164d93-09f7-43ef-9f2e-828080cc7598",
+     "tags": [],
+     "term_name": "Invoice",
+     "zones": []
+    },
+    {
+     "certified": true,
+     "created": "2026-11-28T23:00:14.113002Z",
+     "created_by": null,
+     "created_by_user": null,
+     "datatype": "date",
+     "description": "The official creation date of the invoice, recorded as a calendar date in YYYY-MM-DD format.",
+     "id": "696798b1-db4c-4c34-b4df-ad7856cbf2e3",
+     "modified": "2026-11-29T00:50:46.828200Z",
+     "modified_by": "192ff29e-31d8-432f-9044-b59be81d3e2e",
+     "modified_by_user": {
+      "email": "admin@example.com",
+      "id": "192ff29e-31d8-432f-9044-b59be81d3e2e",
+      "name": "admin@example.com"
+     },
+     "name": "Issue Date",
+     "primary_column": {
+      "column_name": "issued_on",
+      "db_id": "3050069e-dfe0-4fa2-a9ef-4c78f9d1cd3e",
+      "id": "e521c4ef-3d11-4ac8-98db-83ba7b8d5327",
+      "schema_id": "286d7689-c5c1-448e-838e-b3d3c3cb276d",
+      "table_id": "fa164d93-09f7-43ef-9f2e-828080cc7598",
+      "table_name": "invoices"
+     },
+     "referenced_columns": [],
+     "sample_values": null,
+     "source_column": "issued_on",
+     "table_id": "fa164d93-09f7-43ef-9f2e-828080cc7598",
+     "tags": [],
+     "term_name": "Invoice",
+     "zones": []
+    },
+    {
+     "certified": true,
+     "created": "2026-11-28T23:00:14.122347Z",
+     "created_by": null,
+     "created_by_user": null,
+     "datatype": "numeric",
+     "description": "The total monetary value associated with this invoice, denominated specifically in United States Dollars (USD).",
+     "id": "bdd1f962-c97b-4994-822e-046e6f7da2e0",
+     "modified": "2026-11-29T00:50:46.810935Z",
+     "modified_by": "192ff29e-31d8-432f-9044-b59be81d3e2e",
+     "modified_by_user": {
+      "email": "admin@example.com",
+      "id": "192ff29e-31d8-432f-9044-b59be81d3e2e",
+      "name": "admin@example.com"
+     },
+     "name": "Total Amount USD",
+     "primary_column": {
+      "column_name": "amount_usd",
+      "db_id": "3050069e-dfe0-4fa2-a9ef-4c78f9d1cd3e",
+      "id": "9e7db31e-f504-4c05-a143-344823cdc47d",
+      "schema_id": "286d7689-c5c1-448e-838e-b3d3c3cb276d",
+      "table_id": "fa164d93-09f7-43ef-9f2e-828080cc7598",
+      "table_name": "invoices"
+     },
+     "referenced_columns": [],
+     "sample_values": [
+      "1.98",
+      "3.96",
+      "5.94",
+      "0.99",
+      "8.91"
+     ],
+     "source_column": "amount_usd",
+     "table_id": "fa164d93-09f7-43ef-9f2e-828080cc7598",
+     "tags": [],
+     "term_name": "Invoice",
+     "zones": []
+    }
+   ],
+   "description": "Represents a bill or statement of charges issued to a customer.",
+   "description_certified": true,
+   "detail": {
+    "certification": "certified",
+    "created": "2026-11-28T23:00:14.105413Z",
+    "created_by": null,
+    "created_by_user": null,
+    "description": "Represents a bill or statement of charges issued to a customer.",
+    "description_certified": true,
+    "id": "a1be7536-b807-49ca-a179-cbf3064ee679",
+    "modified": "2026-11-29T00:50:46.755335Z",
+    "modified_by": "192ff29e-31d8-432f-9044-b59be81d3e2e",
+    "modified_by_user": {
+     "email": "admin@example.com",
+     "id": "192ff29e-31d8-432f-9044-b59be81d3e2e",
+     "name": "admin@example.com"
+    },
+    "name": "Invoice",
+    "name_certified": true,
+    "owner_id": null,
+    "related_terms": [
+     {
+      "description": "The primary entity representing individuals or organizations that purchase goods or services.",
+      "id": "102638a8-eed5-492b-ba46-ffc19a998589",
+      "name": "Customer"
+     },
+     {
+      "description": "Represents individual line items on an invoice, including product details and transaction quantities/prices.",
+      "id": "d0f854db-8fde-4384-801e-4153e7a58bf4",
+      "name": "Invoice Line Item"
+     }
+    ],
+    "synonyms": [],
+    "table_count": 1,
+    "tables": [
+     {
+      "db_id": "3050069e-dfe0-4fa2-a9ef-4c78f9d1cd3e",
+      "id": "fa164d93-09f7-43ef-9f2e-828080cc7598",
+      "name": "invoices",
+      "schema_id": "286d7689-c5c1-448e-838e-b3d3c3cb276d"
+     }
+    ],
+    "tags": [],
+    "zones": []
+   },
+   "id": "a1be7536-b807-49ca-a179-cbf3064ee679",
+   "name": "Invoice",
+   "name_certified": true,
+   "owner_id": null,
+   "schema_names": [
+    "billing"
+   ],
+   "sql_attributes": [
+    {
+     "certified": true,
+     "created": "2026-11-29T00:50:46.925434Z",
+     "created_by": "192ff29e-31d8-432f-9044-b59be81d3e2e",
+     "database_name": null,
+     "description": "Revenue the business recognises: the sum of paid invoices in USD. Open and void invoices are excluded.",
+     "description_suggestion": null,
+     "expression": "SELECT SUM(CASE WHEN status_cd = 'P' THEN amount_usd ELSE 0 END) AS recognised_revenue FROM billing.invoices",
+     "id": "7a8b10ad-0b9a-414a-b785-440999779b86",
+     "modified": "2026-11-29T00:50:47.314795Z",
+     "modified_by": "192ff29e-31d8-432f-9044-b59be81d3e2e",
+     "name": "Recognised Revenue",
+     "owner_id": null,
+     "source": "manual",
+     "sql": "SELECT SUM(CASE WHEN status_cd = 'P' THEN amount_usd ELSE 0 END) AS recognised_revenue FROM billing.invoices",
+     "sql_id": null,
+     "tags": [],
+     "term_id": "a1be7536-b807-49ca-a179-cbf3064ee679",
+     "term_name": "Invoice",
+     "zones": null
+    }
+   ],
+   "synonyms": [],
+   "tags": [],
+   "zones": []
+  },
+  {
+   "certification": "pending",
+   "column_attributes": [
+    {
+     "certified": false,
+     "created": "2026-11-28T23:00:13.978590Z",
+     "created_by": null,
+     "datatype": "text",
+     "description": "The musical style category, such as Rock or Metal, classifying the type of product purchased in this row.",
+     "id": "a05e9c0a-78d9-447d-a9bc-feac1e13d677",
+     "modified": null,
+     "modified_by": null,
+     "name": "Genre",
+     "primary_column": {
+      "column_name": "genre",
+      "db_id": "3050069e-dfe0-4fa2-a9ef-4c78f9d1cd3e",
+      "id": "d7b61229-06df-4081-b8db-9135e390e66a",
+      "schema_id": "286d7689-c5c1-448e-838e-b3d3c3cb276d",
+      "table_id": "59eea750-ef0c-4553-a2c3-1358baf53cf8",
+      "table_name": "invoice_lines"
+     },
+     "referenced_columns": [],
+     "sample_values": [
+      "Rock",
+      "Latin",
+      "Metal",
+      "Alternative & Punk",
+      "Jazz"
+     ],
+     "source_column": "genre",
+     "table_id": "59eea750-ef0c-4553-a2c3-1358baf53cf8",
+     "tags": [],
+     "term_name": "Invoice Line Item",
+     "zones": []
+    },
+    {
+     "certified": false,
+     "created": "2026-11-28T23:00:13.975295Z",
+     "created_by": null,
+     "datatype": "text",
+     "description": "The textual title representing the specific music track or album sold on this invoice line item.",
+     "id": "6d6ad76f-e538-457e-ba3a-c9deef3dd6be",
+     "modified": null,
+     "modified_by": null,
+     "name": "Item Name",
+     "primary_column": {
+      "column_name": "item_name",
+      "db_id": "3050069e-dfe0-4fa2-a9ef-4c78f9d1cd3e",
+      "id": "5aafd6a2-202e-46de-af0b-3a816d9e1d3e",
+      "schema_id": "286d7689-c5c1-448e-838e-b3d3c3cb276d",
+      "table_id": "59eea750-ef0c-4553-a2c3-1358baf53cf8",
+      "table_name": "invoice_lines"
+     },
+     "referenced_columns": [],
+     "sample_values": [
+      "The Number Of The Beast",
+      "Sure Know Something",
+      "Untitled",
+      "Master Of Puppets",
+      "Welcome Home (Sanitarium)"
+     ],
+     "source_column": "item_name",
+     "table_id": "59eea750-ef0c-4553-a2c3-1358baf53cf8",
+     "tags": [],
+     "term_name": "Invoice Line Item",
+     "zones": []
+    },
+    {
+     "certified": false,
+     "created": "2026-11-28T23:00:13.972020Z",
+     "created_by": null,
+     "datatype": "integer",
+     "description": "This sequential integer acts as the unique business identifier distinguishing each specific product entry on an invoice.",
+     "id": "fa382e3f-e372-4f3e-be25-4282dca1b2cc",
+     "modified": null,
+     "modified_by": null,
+     "name": "Line Item ID",
+     "primary_column": {
+      "column_name": "line_id",
+      "db_id": "3050069e-dfe0-4fa2-a9ef-4c78f9d1cd3e",
+      "id": "41fd01a8-22e3-46ff-9ca8-dbd95cc7bbc8",
+      "schema_id": "286d7689-c5c1-448e-838e-b3d3c3cb276d",
+      "table_id": "59eea750-ef0c-4553-a2c3-1358baf53cf8",
+      "table_name": "invoice_lines"
+     },
+     "referenced_columns": [],
+     "sample_values": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5"
+     ],
+     "source_column": "line_id",
+     "table_id": "59eea750-ef0c-4553-a2c3-1358baf53cf8",
+     "tags": [],
+     "term_name": "Invoice Line Item",
+     "zones": []
+    },
+    {
+     "certified": false,
+     "created": "2026-11-28T23:00:13.984811Z",
+     "created_by": null,
+     "datatype": "integer",
+     "description": "This numeric quantity indicates how many copies of the selected product were acquired during this purchase event.",
+     "id": "acbd0eff-bc65-4831-842b-4b6c62a87d17",
+     "modified": null,
+     "modified_by": null,
+     "name": "Quantity",
+     "primary_column": {
+      "column_name": "qty",
+      "db_id": "3050069e-dfe0-4fa2-a9ef-4c78f9d1cd3e",
+      "id": "b7899a5e-0f1e-4ca8-bb1b-3d77f6e2af3c",
+      "schema_id": "286d7689-c5c1-448e-838e-b3d3c3cb276d",
+      "table_id": "59eea750-ef0c-4553-a2c3-1358baf53cf8",
+      "table_name": "invoice_lines"
+     },
+     "referenced_columns": [],
+     "sample_values": [
+      "1"
+     ],
+     "source_column": "qty",
+     "table_id": "59eea750-ef0c-4553-a2c3-1358baf53cf8",
+     "tags": [],
+     "term_name": "Invoice Line Item",
+     "zones": []
+    },
+    {
+     "certified": false,
+     "created": "2026-11-28T23:00:13.981530Z",
+     "created_by": null,
+     "datatype": "numeric",
+     "description": "The numeric price displayed as decimals, indicating the charge per single item prior to multiplying by quantity.",
+     "id": "66bb8a3f-63e0-4768-a9d3-00f8ce826fde",
+     "modified": null,
+     "modified_by": null,
+     "name": "Unit Price",
+     "primary_column": {
+      "column_name": "unit_price",
+      "db_id": "3050069e-dfe0-4fa2-a9ef-4c78f9d1cd3e",
+      "id": "aac00aa8-aa4b-4204-8767-76fb8d2de285",
+      "schema_id": "286d7689-c5c1-448e-838e-b3d3c3cb276d",
+      "table_id": "59eea750-ef0c-4553-a2c3-1358baf53cf8",
+      "table_name": "invoice_lines"
+     },
+     "referenced_columns": [],
+     "sample_values": [
+      "0.99",
+      "1.99"
+     ],
+     "source_column": "unit_price",
+     "table_id": "59eea750-ef0c-4553-a2c3-1358baf53cf8",
+     "tags": [],
+     "term_name": "Invoice Line Item",
+     "zones": []
+    }
+   ],
+   "description": "Represents individual line items on an invoice, including product details and transaction quantities/prices.",
+   "description_certified": false,
+   "detail": {
+    "certification": "pending",
+    "created": "2026-11-28T23:00:13.967968Z",
+    "created_by": null,
+    "description": "Represents individual line items on an invoice, including product details and transaction quantities/prices.",
+    "description_certified": false,
+    "id": "d0f854db-8fde-4384-801e-4153e7a58bf4",
+    "modified": null,
+    "modified_by": null,
+    "name": "Invoice Line Item",
+    "name_certified": false,
+    "owner_id": null,
+    "related_terms": [
+     {
+      "description": "Represents a bill or statement of charges issued to a customer.",
+      "id": "a1be7536-b807-49ca-a179-cbf3064ee679",
+      "name": "Invoice"
+     }
+    ],
+    "synonyms": [],
+    "table_count": 1,
+    "tables": [
+     {
+      "db_id": "3050069e-dfe0-4fa2-a9ef-4c78f9d1cd3e",
+      "id": "59eea750-ef0c-4553-a2c3-1358baf53cf8",
+      "name": "invoice_lines",
+      "schema_id": "286d7689-c5c1-448e-838e-b3d3c3cb276d"
+     }
+    ],
+    "tags": [],
+    "zones": []
+   },
+   "id": "d0f854db-8fde-4384-801e-4153e7a58bf4",
+   "name": "Invoice Line Item",
+   "name_certified": false,
+   "owner_id": null,
+   "schema_names": [
+    "billing"
+   ],
+   "sql_attributes": [],
+   "synonyms": [],
+   "tags": [],
+   "zones": []
+  },
+  {
+   "certification": "pending",
+   "column_attributes": [
+    {
+     "certified": false,
+     "created": "2026-11-28T22:52:19.995492Z",
+     "created_by": null,
+     "datatype": "text",
+     "description": "This text attribute stores the full names of all individuals working for or linked to the organization.",
+     "id": "9484dc65-12df-4ca8-aa08-096c4db514b1",
+     "modified": null,
+     "modified_by": null,
+     "name": "Full Name",
+     "primary_column": {
+      "column_name": "full_name",
+      "db_id": "1289b042-fad6-4564-9d18-05c09f5fdf71",
+      "id": "6e266728-433b-47c9-bd2d-d8d9cebb1624",
+      "schema_id": "4c01317a-37e2-4175-af71-4c3220795a02",
+      "table_id": "49ac9b26-d24a-40d9-aa03-ed23a7f2b666",
+      "table_name": "sales_reps"
+     },
+     "referenced_columns": [],
+     "sample_values": [
+      "Andrew Adams",
+      "Nancy Edwards",
+      "Jane Peacock",
+      "Margaret Park",
+      "Steve Johnson"
+     ],
+     "source_column": "full_name",
+     "table_id": "49ac9b26-d24a-40d9-aa03-ed23a7f2b666",
+     "tags": [],
+     "term_name": "Sales Representative",
+     "zones": []
+    },
+    {
+     "certified": false,
+     "created": "2026-11-28T22:52:20.000276Z",
+     "created_by": null,
+     "datatype": "text",
+     "description": "This text field indicates the specific job function or title assigned to an employee in the organizational hierarchy.",
+     "id": "622b3af3-d3f5-43e5-9e7d-bfe583784777",
+     "modified": null,
+     "modified_by": null,
+     "name": "Job Title",
+     "primary_column": {
+      "column_name": "job_title",
+      "db_id": "1289b042-fad6-4564-9d18-05c09f5fdf71",
+      "id": "f75c297e-3069-485e-a4df-2008af2fee30",
+      "schema_id": "4c01317a-37e2-4175-af71-4c3220795a02",
+      "table_id": "49ac9b26-d24a-40d9-aa03-ed23a7f2b666",
+      "table_name": "sales_reps"
+     },
+     "referenced_columns": [],
+     "sample_values": [
+      "Sales Support Agent",
+      "IT Staff",
+      "General Manager",
+      "Sales Manager",
+      "IT Manager"
+     ],
+     "source_column": "job_title",
+     "table_id": "49ac9b26-d24a-40d9-aa03-ed23a7f2b666",
+     "tags": [],
+     "term_name": "Sales Representative",
+     "zones": []
+    },
+    {
+     "certified": false,
+     "created": "2026-11-28T22:52:20.005430Z",
+     "created_by": null,
+     "datatype": "text",
+     "description": "This attribute indicates the physical city where an employee is geographically located and assigned to conduct business.",
+     "id": "66a5cddb-a3f1-4f54-9068-771192a29257",
+     "modified": null,
+     "modified_by": null,
+     "name": "Office City",
+     "primary_column": {
+      "column_name": "office_city",
+      "db_id": "1289b042-fad6-4564-9d18-05c09f5fdf71",
+      "id": "6ecb402a-093b-4767-9495-b2525d8025ea",
+      "schema_id": "4c01317a-37e2-4175-af71-4c3220795a02",
+      "table_id": "49ac9b26-d24a-40d9-aa03-ed23a7f2b666",
+      "table_name": "sales_reps"
+     },
+     "referenced_columns": [],
+     "sample_values": [
+      "Calgary",
+      "Lethbridge",
+      "Edmonton"
+     ],
+     "source_column": "office_city",
+     "table_id": "49ac9b26-d24a-40d9-aa03-ed23a7f2b666",
+     "tags": [],
+     "term_name": "Sales Representative",
+     "zones": []
+    },
+    {
+     "certified": false,
+     "created": "2026-11-28T22:52:19.990110Z",
+     "created_by": null,
+     "datatype": "integer",
+     "description": "This unique integer ID distinguishes each representative record and links them to their assigned customer accounts.",
+     "id": "a765779f-0d43-4148-b488-687ac59b328b",
+     "modified": null,
+     "modified_by": null,
+     "name": "Representative ID",
+     "primary_column": {
+      "column_name": "rep_id",
+      "db_id": "1289b042-fad6-4564-9d18-05c09f5fdf71",
+      "id": "88db0e5b-f548-4946-8060-135370c850cb",
+      "schema_id": "4c01317a-37e2-4175-af71-4c3220795a02",
+      "table_id": "49ac9b26-d24a-40d9-aa03-ed23a7f2b666",
+      "table_name": "sales_reps"
+     },
+     "referenced_columns": [
+      {
+       "column_name": "owner_rep_id",
+       "db_id": "1289b042-fad6-4564-9d18-05c09f5fdf71",
+       "id": "59e9a8f4-5f7b-4b78-b484-7c8350208283",
+       "schema_id": "4c01317a-37e2-4175-af71-4c3220795a02",
+       "table_id": "35268c9f-1fb9-4870-8b65-39978d345d3c",
+       "table_name": "accounts"
+      }
+     ],
+     "sample_values": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5"
+     ],
+     "source_column": "rep_id",
+     "table_id": "49ac9b26-d24a-40d9-aa03-ed23a7f2b666",
+     "tags": [],
+     "term_name": "Sales Representative",
+     "zones": []
+    }
+   ],
+   "description": "Represents the individuals employed as sales representatives within the organization.",
+   "description_certified": false,
+   "detail": {
+    "certification": "pending",
+    "created": "2026-11-28T22:52:19.984085Z",
+    "created_by": null,
+    "description": "Represents the individuals employed as sales representatives within the organization.",
+    "description_certified": false,
+    "id": "7c844e83-da52-4f2d-9c23-9a111570be0e",
+    "modified": null,
+    "modified_by": null,
+    "name": "Sales Representative",
+    "name_certified": false,
+    "owner_id": null,
+    "related_terms": [
+     {
+      "description": "Core entity representing customer or business accounts.",
+      "id": "fba01148-6920-4d05-8127-1eb59be18aac",
+      "name": "Account"
+     }
+    ],
+    "synonyms": [],
+    "table_count": 1,
+    "tables": [
+     {
+      "db_id": "1289b042-fad6-4564-9d18-05c09f5fdf71",
+      "id": "49ac9b26-d24a-40d9-aa03-ed23a7f2b666",
+      "name": "sales_reps",
+      "schema_id": "4c01317a-37e2-4175-af71-4c3220795a02"
+     }
+    ],
+    "tags": [],
+    "zones": []
+   },
+   "id": "7c844e83-da52-4f2d-9c23-9a111570be0e",
+   "name": "Sales Representative",
+   "name_certified": false,
+   "owner_id": null,
+   "schema_names": [
+    "crm"
+   ],
+   "sql_attributes": [],
+   "synonyms": [],
+   "tags": [],
+   "zones": []
+  },
+  {
+   "certification": "pending",
+   "column_attributes": [
+    {
+     "certified": false,
+     "created": "2026-11-29T01:20:20.319965Z",
+     "created_by": null,
+     "datatype": "VARCHAR",
+     "description": "This field holds the descriptive label used to identify the specific financial account participating in this settlement transaction.",
+     "id": "9d2a55f2-1949-45aa-9ec0-30fdd941f9ff",
+     "modified": null,
+     "modified_by": null,
+     "name": "Account Name",
+     "primary_column": {
+      "column_name": "account_name",
+      "db_id": "689c1604-c122-4e15-9d63-2b549a821791",
+      "id": "1c127ace-6478-4cd0-b3fb-d436756dad7c",
+      "schema_id": "7c3a82ab-a137-43a4-8599-6af2d1457e93",
+      "table_id": "69e2119b-d122-411b-a68d-eabb36bd14a9",
+      "table_name": "settlement_exceptions"
+     },
+     "referenced_columns": [],
+     "sample_values": null,
+     "source_column": "account_name",
+     "table_id": "69e2119b-d122-411b-a68d-eabb36bd14a9",
+     "tags": [],
+     "term_name": "Settlement Exceptions",
+     "zones": []
+    },
+    {
+     "certified": false,
+     "created": "2026-11-29T01:20:20.312189Z",
+     "created_by": null,
+     "datatype": "DECIMAL(10,2)",
+     "description": "This field records the transaction monetary value in United States dollars formatted to exactly two decimal places.",
+     "id": "08a15302-461d-40fe-b71a-e8faf770dd1a",
+     "modified": null,
+     "modified_by": null,
+     "name": "amountUsd",
+     "primary_column": {
+      "column_name": "amount_usd",
+      "db_id": "689c1604-c122-4e15-9d63-2b549a821791",
+      "id": "cddcb72a-6bd4-4b40-8b96-176a561f07a4",
+      "schema_id": "7c3a82ab-a137-43a4-8599-6af2d1457e93",
+      "table_id": "69e2119b-d122-411b-a68d-eabb36bd14a9",
+      "table_name": "settlement_exceptions"
+     },
+     "referenced_columns": [],
+     "sample_values": null,
+     "source_column": "amount_usd",
+     "table_id": "69e2119b-d122-411b-a68d-eabb36bd14a9",
+     "tags": [],
+     "term_name": "Settlement Exceptions",
+     "zones": []
+    },
+    {
+     "certified": false,
+     "created": "2026-11-29T01:20:20.323530Z",
+     "created_by": null,
+     "datatype": "VARCHAR",
+     "description": "This field specifies the standard code identifying the nation associated with the transaction or account location.",
+     "id": "1dfadeb1-13cd-408b-a227-facfe13ea972",
+     "modified": null,
+     "modified_by": null,
+     "name": "Country Code",
+     "primary_column": {
+      "column_name": "country_code",
+      "db_id": "689c1604-c122-4e15-9d63-2b549a821791",
+      "id": "c6d3afd7-f368-42d7-93b2-e4fdcc52ea0c",
+      "schema_id": "7c3a82ab-a137-43a4-8599-6af2d1457e93",
+      "table_id": "69e2119b-d122-411b-a68d-eabb36bd14a9",
+      "table_name": "settlement_exceptions"
+     },
+     "referenced_columns": [],
+     "sample_values": null,
+     "source_column": "country_code",
+     "table_id": "69e2119b-d122-411b-a68d-eabb36bd14a9",
+     "tags": [],
+     "term_name": "Settlement Exceptions",
+     "zones": []
+    },
+    {
+     "certified": false,
+     "created": "2026-11-29T01:20:39.060631Z",
+     "created_by": null,
+     "datatype": "INTEGER",
+     "description": "This integer uniquely identifies the specific customer account linked to the sales invoice involved in this settlement exception.",
+     "id": "f36be2dd-20f5-4103-91f0-5d0de029a162",
+     "modified": null,
+     "modified_by": null,
+     "name": "customerId",
+     "primary_column": {
+      "column_name": "customer_id",
+      "db_id": "689c1604-c122-4e15-9d63-2b549a821791",
+      "id": "65d70551-bdcf-4fd9-906a-65dbcf655d33",
+      "schema_id": "7c3a82ab-a137-43a4-8599-6af2d1457e93",
+      "table_id": "69e2119b-d122-411b-a68d-eabb36bd14a9",
+      "table_name": "settlement_exceptions"
+     },
+     "referenced_columns": [],
+     "sample_values": null,
+     "source_column": "customer_id",
+     "table_id": "69e2119b-d122-411b-a68d-eabb36bd14a9",
+     "tags": [],
+     "term_name": "Settlement Exceptions",
+     "zones": []
+    },
+    {
+     "certified": false,
+     "created": "2026-11-29T01:20:20.307881Z",
+     "created_by": null,
+     "datatype": "VARCHAR",
+     "description": "This attribute captures the final resolution status resulting from the execution of a specific settlement process.",
+     "id": "7ac888b5-2d4c-4db5-9f68-6cfc30d251a3",
+     "modified": null,
+     "modified_by": null,
+     "name": "Exception Outcome",
+     "primary_column": {
+      "column_name": "outcome",
+      "db_id": "689c1604-c122-4e15-9d63-2b549a821791",
+      "id": "f50735b0-08c0-4b33-914c-ad24f7856497",
+      "schema_id": "7c3a82ab-a137-43a4-8599-6af2d1457e93",
+      "table_id": "69e2119b-d122-411b-a68d-eabb36bd14a9",
+      "table_name": "settlement_exceptions"
+     },
+     "referenced_columns": [],
+     "sample_values": null,
+     "source_column": "outcome",
+     "table_id": "69e2119b-d122-411b-a68d-eabb36bd14a9",
+     "tags": [],
+     "term_name": "Settlement Exceptions",
+     "zones": []
+    },
+    {
+     "certified": false,
+     "created": "2026-11-29T01:20:39.053119Z",
+     "created_by": null,
+     "datatype": "INTEGER",
+     "description": "This integer uniquely identifies the specific sales invoice record associated with this particular financial settlement exception.",
+     "id": "4664b54d-b3f6-469e-8dbc-0e333bc206cf",
+     "modified": null,
+     "modified_by": null,
+     "name": "invoiceId",
+     "primary_column": {
+      "column_name": "invoice_id",
+      "db_id": "689c1604-c122-4e15-9d63-2b549a821791",
+      "id": "3c9773b1-0e7f-4bd4-98cf-d42c89cfca9a",
+      "schema_id": "7c3a82ab-a137-43a4-8599-6af2d1457e93",
+      "table_id": "69e2119b-d122-411b-a68d-eabb36bd14a9",
+      "table_name": "settlement_exceptions"
+     },
+     "referenced_columns": [],
+     "sample_values": null,
+     "source_column": "invoice_id",
+     "table_id": "69e2119b-d122-411b-a68d-eabb36bd14a9",
+     "tags": [],
+     "term_name": "Settlement Exceptions",
+     "zones": []
+    },
+    {
+     "certified": false,
+     "created": "2026-11-29T01:20:20.316073Z",
+     "created_by": null,
+     "datatype": "DATE",
+     "description": "This column specifies the calendar date when the settlement outcome was officially determined or recorded in the system.",
+     "id": "95f9ac13-e9da-4684-9f67-6934c5954670",
+     "modified": null,
+     "modified_by": null,
+     "name": "Outcome Date",
+     "primary_column": {
+      "column_name": "outcome_date",
+      "db_id": "689c1604-c122-4e15-9d63-2b549a821791",
+      "id": "97e32822-16a4-4662-928f-5d703465081d",
+      "schema_id": "7c3a82ab-a137-43a4-8599-6af2d1457e93",
+      "table_id": "69e2119b-d122-411b-a68d-eabb36bd14a9",
+      "table_name": "settlement_exceptions"
+     },
+     "referenced_columns": [],
+     "sample_values": null,
+     "source_column": "outcome_date",
+     "table_id": "69e2119b-d122-411b-a68d-eabb36bd14a9",
+     "tags": [],
+     "term_name": "Settlement Exceptions",
+     "zones": []
+    },
+    {
+     "certified": false,
+     "created": "2026-11-29T01:20:20.302831Z",
+     "created_by": null,
+     "datatype": "VARCHAR",
+     "description": "This field holds the unique alphanumeric code identifying a specific financial settlement transaction within the system.",
+     "id": "2e1170ea-1129-40a3-bfef-33466957cf1b",
+     "modified": null,
+     "modified_by": null,
+     "name": "Settlement Reference",
+     "primary_column": {
+      "column_name": "settlement_ref",
+      "db_id": "689c1604-c122-4e15-9d63-2b549a821791",
+      "id": "390c1038-0e6a-4bef-9b2c-3d7a04de8f77",
+      "schema_id": "7c3a82ab-a137-43a4-8599-6af2d1457e93",
+      "table_id": "69e2119b-d122-411b-a68d-eabb36bd14a9",
+      "table_name": "settlement_exceptions"
+     },
+     "referenced_columns": [],
+     "sample_values": null,
+     "source_column": "settlement_ref",
+     "table_id": "69e2119b-d122-411b-a68d-eabb36bd14a9",
+     "tags": [],
+     "term_name": "Settlement Exceptions",
+     "zones": []
+    },
+    {
+     "certified": false,
+     "created": "2026-11-29T01:20:20.326917Z",
+     "created_by": null,
+     "datatype": "VARCHAR",
+     "description": "This value groups the record based on its broader geographical continental or regional classification.",
+     "id": "35122090-5c93-49ca-8c58-21ef669108f9",
+     "modified": null,
+     "modified_by": null,
+     "name": "World Region",
+     "primary_column": {
+      "column_name": "world_region",
+      "db_id": "689c1604-c122-4e15-9d63-2b549a821791",
+      "id": "1f06a0c2-12ec-4a45-8e62-94db4b03eb63",
+      "schema_id": "7c3a82ab-a137-43a4-8599-6af2d1457e93",
+      "table_id": "69e2119b-d122-411b-a68d-eabb36bd14a9",
+      "table_name": "settlement_exceptions"
+     },
+     "referenced_columns": [],
+     "sample_values": null,
+     "source_column": "world_region",
+     "table_id": "69e2119b-d122-411b-a68d-eabb36bd14a9",
+     "tags": [],
+     "term_name": "Settlement Exceptions",
+     "zones": []
+    }
+   ],
+   "description": "Records of exceptions related to financial settlement transactions and their resolution details.",
+   "description_certified": false,
+   "detail": {
+    "certification": "pending",
+    "created": "2026-11-29T01:20:20.290902Z",
+    "created_by": null,
+    "description": "Records of exceptions related to financial settlement transactions and their resolution details.",
+    "description_certified": false,
+    "id": "5ad32f9e-50ea-47b6-ba44-7a75ae6cbc60",
+    "modified": null,
+    "modified_by": null,
+    "name": "Settlement Exceptions",
+    "name_certified": false,
+    "owner_id": null,
+    "related_terms": [],
+    "synonyms": [],
+    "table_count": 1,
+    "tables": [
+     {
+      "db_id": "689c1604-c122-4e15-9d63-2b549a821791",
+      "id": "69e2119b-d122-411b-a68d-eabb36bd14a9",
+      "name": "settlement_exceptions",
+      "schema_id": "7c3a82ab-a137-43a4-8599-6af2d1457e93"
+     }
+    ],
+    "tags": [],
+    "zones": []
+   },
+   "id": "5ad32f9e-50ea-47b6-ba44-7a75ae6cbc60",
+   "name": "Settlement Exceptions",
+   "name_certified": false,
+   "owner_id": null,
+   "schema_names": [
+    "questions"
+   ],
+   "sql_attributes": [],
+   "synonyms": [],
+   "tags": [],
+   "zones": []
+  }
+ ]
+}

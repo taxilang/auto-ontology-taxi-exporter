@@ -1,0 +1,58 @@
+namespace acme.billing
+
+[[ Acme's number for an invoice. ]]
+type InvoiceId inherits Int
+
+[[ The date an invoice was issued. ]]
+type IssueDate inherits Date
+
+[[ The date an invoice must be paid by. ]]
+type DueDate inherits Date
+
+[[ The total an invoice charges, in US dollars. ]]
+type TotalAmountUsd inherits Decimal
+
+[[ Acme's number for one line of an invoice. ]]
+type LineItemId inherits Int
+
+[[ The name of the track or album sold on a line of an invoice. ]]
+type ItemName inherits String
+
+type Genre inherits String
+
+[[ How many of an item were sold on a line of an invoice. ]]
+type Quantity inherits Int
+
+[[ The price of one item, in US dollars. ]]
+type UnitPrice inherits Decimal
+
+[[ The reference of a settlement payment. ]]
+type SettlementReference inherits String
+
+[[ Where an invoice is in being paid. ]]
+enum InvoiceStatus {
+   Paid("P"),
+   Open("O"),
+   Void("V")
+}
+
+[[ A bill Acme sends a customer. ]]
+concept Invoice {
+   InvoiceId,
+   acme.party.CustomerId,
+   IssueDate,
+   DueDate,
+   InvoiceStatus,
+   TotalAmountUsd,
+   LineItemId[]
+}
+
+[[ One line of an invoice: an item, how many were sold, and at what price. ]]
+concept InvoiceLineItem {
+   LineItemId,
+   InvoiceId,
+   ItemName,
+   Genre?,
+   Quantity,
+   UnitPrice
+}

@@ -1,0 +1,30 @@
+namespace acme.sales
+
+[[ Acme's number for a sales representative. ]]
+type RepresentativeId inherits Int
+
+[[ A person's full name, as they write it. ]]
+type FullName inherits String
+
+[[ The job a person does at Acme. ]]
+type JobTitle inherits String
+
+[[ The city of the office a person works from. ]]
+type OfficeCity inherits String
+
+[[ The revenue Acme recognised from an account in its financial reports. ]]
+type RecognisedRevenue inherits Decimal
+
+[[ The part of the world a sale was made in. ]]
+type WorldRegion inherits String
+
+[[ A person at Acme who looks after customer accounts. ]]
+concept SalesRepresentative {
+   RepresentativeId,
+   FullName,
+   JobTitle?,
+   OfficeCity?
+}
+
+[[ The sales representative who looks after a customer. ]]
+relationship managedBy -> SalesRepresentative

@@ -47,4 +47,54 @@ class NamingSpec : DescribeSpec({
          )
       ) { (prose, expected) -> pascal(prose) shouldBe expected }
    }
+
+   describe("display names from Taxi type names") {
+      withData(
+         listOf(
+            "LegalEntity" to "Legal Entity",
+            "CustomerID" to "Customer ID",
+            "TotalAmountUSD" to "Total Amount USD",
+            "TotalAmountUsd" to "Total Amount Usd",
+            "AddressLine2" to "Address Line 2",
+            "Invoice" to "Invoice",
+            "SALES_REGION" to "SALES REGION",
+         )
+      ) { (name, expected) -> displayName(name) shouldBe expected }
+   }
+
+   describe("a name survives a round trip") {
+      withData(listOf("Legal Entity", "Customer ID", "Total Amount USD", "Payment Terms Days", "Address Line 2")) { prose ->
+         displayName(pascal(prose)) shouldBe prose
+      }
+      withData(listOf("LegalEntity", "CustomerID", "TotalAmountUsd", "AddressLine2")) { name ->
+         pascal(displayName(name)) shouldBe name
+      }
+   }
+
+   describe("Auto Ontology datatypes from Taxi primitives") {
+      withData(
+         listOf(
+            PrimitiveType.STRING to "text",
+            PrimitiveType.INTEGER to "integer",
+            PrimitiveType.LONG to "bigint",
+            PrimitiveType.DECIMAL to "numeric",
+            PrimitiveType.DOUBLE to "double precision",
+            PrimitiveType.BOOLEAN to "boolean",
+            PrimitiveType.LOCAL_DATE to "date",
+            PrimitiveType.TIME to "time",
+            PrimitiveType.DATE_TIME to "timestamp",
+            PrimitiveType.INSTANT to "timestamp with time zone",
+         )
+      ) { (primitive, datatype) -> datatypeFor(primitive) shouldBe datatype }
+
+      it("reads back as the same primitive, except a timestamp, which is always an Instant") {
+         PrimitiveType.entries.filter { datatypeFor(it) != null && it != PrimitiveType.DATE_TIME }
+            .forEach { primitiveFor(datatypeFor(it)) shouldBe it }
+      }
+
+      it("has none for a primitive that holds no data") {
+         datatypeFor(PrimitiveType.ANY) shouldBe null
+         datatypeFor(PrimitiveType.VOID) shouldBe null
+      }
+   }
 })

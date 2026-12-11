@@ -4,6 +4,9 @@ Exports an [NVIDIA Auto Ontology](https://github.com/NVIDIA/auto-ontology) ontol
 packages: semantic types for the business terms Auto Ontology found and people certified, and the bindings
 [Orbital](https://orbitalhq.com) needs to query the databases they came from.
 
+It also goes the other way: `ao-to-taxi taxi-to-ao` writes a Taxi project's concepts as an Auto Ontology reference
+ontology (see [Taxi to Auto Ontology](#taxi-to-auto-ontology)).
+
 It ships as a command, `ao-to-taxi`, built as a native binary (GraalVM) so it runs without Java, and as a library.
 
 ## Output
@@ -16,6 +19,11 @@ It ships as a command, `ao-to-taxi`, built as a native binary (GraalVM) so it ru
 
 `packaging: split` (default) writes vocabulary and bindings as two packages, bindings depending on vocabulary;
 `packaging: single` writes them as one, which then can't go on TaxiHub (the report says so).
+
+A column a person certified as a member of a Taxi concept (see
+[Reusing an existing Taxi vocabulary](#reusing-an-existing-taxi-vocabulary)) is typed with that member's type, and gets
+no vocabulary type. A model whose term is certified as a concept is written `model X satisfies <concept>`. The bindings
+then depend on the Taxi package the concepts come from.
 
 ## Install
 
@@ -46,7 +54,33 @@ approve. Warnings (SQL attributes it couldn't publish) and notes (keys it inferr
 not the API server behind it.
 
 It reads Auto Ontology 1.3.0's API: the terms, each term's detail and attributes (the model export leaves out
-certification), and `POST /api/model/export`. Once the export carries certification, the per-term calls can go.
+certification), and `POST /api/model/export`. Once the export carries certification, the per-term calls can go. It
+also reads the reference ontologies (`GET /api/reference-ontologies` and each one's terms), to know what each matched
+concept needs. An Auto Ontology without those routes answers 404, which is read as having none.
+
+### Reusing an existing Taxi vocabulary
+
+When you already have Taxi concepts, Auto Ontology can map your databases onto them, and the export then uses your types
+instead of making new ones:
+
+1. `ao-to-taxi taxi-to-ao --project my-concepts/ --url ...` loads the concepts into Auto Ontology as a reference ontology.
+2. Auto Ontology suggests which of its terms and columns match which concepts and members. A person certifies or rejects
+   each one.
+3. `ao-to-taxi --url ...` exports as usual. Only certified matches count; suggested ones are counted in a note.
+
+A certified column is typed with the member's type (`acme.party.CustomerId`), referred to by its full name and never
+redeclared. A certified term's model is written `satisfies` the concept, but only when Taxi would accept it: every
+required member has exactly one certified column that can't be empty, and no single-valued member has two. Otherwise
+the model is written without `satisfies`, with a warning naming what's missing. If the reference ontology wasn't read,
+`satisfies` is written unchecked, with a note. A warning also flags a column whose SQL type doesn't match the member's
+datatype.
+
+The generator still compiles what it writes without your Taxi project: it declares the concepts and member types it
+refers to from the reference ontology, only for that check, and leaves them out of the output.
+
+The profile and a match can't both say what type a column is. A column in `identities`, `pinned` or a code list that is
+also certified as a member is refused, naming both: take it out of the profile, or reject the match. To key a SQL
+attribute by a certified type, name it in full in `sqlAttributeKeys` (`acme.party.CustomerId`).
 
 ### The profile
 
@@ -63,6 +97,43 @@ and asks for a `pinned` name or an `identities` entry.
 val result = AutoOntologyTaxiGenerator(ImportProfile.load(Path.of("ao-import.conf"))).generate(AutoOntologySnapshot.read(Path.of("snapshot.json")))
 result.packages   // annotations, vocabulary, bindings: name, version, dependencies, taxiConf, sources
 result.messages   // warnings and notes
+```
+
+## Taxi to Auto Ontology
+
+```bash
+export AO_API_KEY=...       # needed for --url
+ao-to-taxi taxi-to-ao --project acme-concepts/ --output reference-ontology.yaml --url https://ao.example.com
+```
+
+It reads the Taxi project in `--project` (the directory holding its `taxi.conf`), with its dependencies, and writes its
+concepts as a reference ontology: to the `--output` file, into Auto Ontology at `--url`, or both. Auto Ontology then
+matches the terms it finds to it.
+
+- Each concept is a term. Its attributes are all its members, its own and those it inherits, as Auto Ontology has no
+  hierarchy; the description says what it's a kind of ("A kind of Party.").
+- Each member is an attribute, required for `T` and `T[]` (Taxi needs at least one value for `T[]`), not for `T?`. A
+  `T[]` member's datatype ends with `[]` (`integer[]`), so the export can tell it from `T`. Its id is the concept and member type, as Taxi
+  writes a concept member (`acme.party.Customer::acme.party.CustomerId`), because Auto Ontology needs every id in an
+  ontology to be unique and a type is often a member of several concepts. Its datatype is a SQL type name, as Auto
+  Ontology's are (`text`, `integer`, `numeric`, `date`...). An enum's values go in its description.
+- Names come from the Taxi names: `LegalEntity` is "Legal Entity".
+- The ontology's name and version are the package's, from `taxi.conf`.
+
+Only the project's own concepts are written, not its dependencies'. Relationships, members that are concepts, and
+semantic types in no concept can't go in a reference ontology: they're left out, and listed on stderr. It refuses when
+two concepts would get the same term name, or two members of a concept the same attribute name.
+
+`--url` posts to `POST /api/model/import?replace=false`, so Auto Ontology adds the terms and attributes it doesn't
+have, and leaves those it has as they are. To load a changed project, add `--replace`: Auto Ontology then updates what
+changed, and removes what the project no longer has, with any matches to it (the summary counts the certified ones).
+
+As a library:
+
+```kotlin
+val result = ReferenceOntologyGenerator().generate(Path.of("acme-concepts"))
+result.ontology.toYaml()   // the document Auto Ontology imports
+result.messages            // what was left out
 ```
 
 ## Build
@@ -92,7 +163,7 @@ lists them. That file was recorded by GraalVM's tracing agent while the smoke te
 reaches something new (a new option, a new type Jackson reads), the native smoke tests fail; record it again with:
 
 ```bash
-./mvnw install -DskipTests
+./mvnw install -DskipTests -Djacoco.skip=true   # the coverage check needs the tests
 cd ao-to-taxi-cli
 rm -rf target/agent && ../mvnw verify -Dao2taxi.agentOutput=$PWD/target/agent    # with GraalVM as JAVA_HOME
 cp target/agent/reachability-metadata.json src/main/resources/META-INF/native-image/org.taxilang/ao-to-taxi-cli/
@@ -113,8 +184,18 @@ database (`ao-snapshot.json`), and the packages the exporter writes from it with
   (lenient enums with synonyms, annotations with arguments, `table` operations, `@SqlQuery` with both kinds of quote in
   its SQL). Orbital's JDBC annotations are stubbed from Orbital's `JdbcConnectorTaxi.kt` (`orbital-jdbc.taxi`, which
   the generator also compiles its bindings against).
-- `CliSpec` runs the command in-process against a stand-in for Auto Ontology's API serving the example's snapshot, and
-  `CliSmokeIT` runs the built jar (and native binary, with `-Pnative`) as a process against the same stand-in.
+- `test-fixtures/acme-concepts` is a second example: a Taxi project of the same company's concepts (parties and customers,
+  invoices, sales representatives), and the reference ontology `taxi-to-ao` writes from it (`expected/`).
+  `AcmeConceptsExampleSpec` checks it writes exactly that; rewrite it with
+  `./mvnw test -pl ao-to-taxi-generator -Dtest=AcmeConceptsExampleSpec -Dao2taxi.updateExpected=true`.
+- `test-fixtures/acme-matched` is the round trip: the Acme snapshot with the acme-concepts reference ontology and
+  certified, suggested and rejected matches to it (`ao-snapshot.json`), and the packages written from it with
+  `ao-to-taxi-generator/src/test/resources/acme-matched-profile.conf` (`expected/`). `AcmeMatchedExampleSpec` compiles
+  them with the acme-concepts project, asks Taxi which models satisfy which concepts, and checks it writes exactly
+  `expected/`; rewrite it with `-Dtest=AcmeMatchedExampleSpec -Dao2taxi.updateExpected=true`.
+- `CliSpec` and `TaxiToAoSpec` run the commands in-process against a stand-in for Auto Ontology's API serving the
+  example's snapshot and taking imports, and `CliSmokeIT` runs the built jar (and native binary, with `-Pnative`) as a
+  process against the same stand-in.
 
 `./mvnw verify` fails below 90% line coverage.
 

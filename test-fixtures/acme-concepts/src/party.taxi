@@ -1,0 +1,47 @@
+namespace acme.party
+
+[[ The registered name of a person or organisation. ]]
+type PartyName inherits String
+
+[[ The two-letter ISO code of the country a party is based in. ]]
+type CountryCode inherits String
+
+[[ The email address Acme uses to reach a party. ]]
+type ContactEmail inherits String
+
+[[ Acme's number for a customer, used on every invoice sent to them. ]]
+type CustomerId inherits Int
+
+[[ The number of days a customer has to pay an invoice. ]]
+type PaymentTermsDays inherits Int
+
+[[ Whether a customer is a business or a consumer. ]]
+enum MarketSegment {
+   Business,
+   Consumer
+}
+
+[[ A person or organisation Acme does business with. ]]
+concept Party {
+   PartyName,
+   CountryCode,
+   ContactEmail?
+}
+
+[[ A party that buys from Acme. ]]
+concept Customer inherits Party {
+   CustomerId,
+   MarketSegment,
+   PaymentTermsDays?,
+   managedBy -> acme.sales.SalesRepresentative
+}
+
+// Models are out of scope: only concepts are written
+model CustomerRecord satisfies Customer {
+   id: CustomerId
+   name: PartyName
+   country: CountryCode
+   email: ContactEmail?
+   segment: MarketSegment
+   terms: PaymentTermsDays?
+}
