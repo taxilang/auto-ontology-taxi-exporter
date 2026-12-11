@@ -11,7 +11,7 @@
 
    <artifactId>ao-to-taxi-cli</artifactId>
    <name>ao-to-taxi-cli</name>
-   <description>The ao-to-taxi command: reads Auto Ontology over its REST API, or a saved snapshot, and writes Taxi packages</description>
+   <description>The ao-to-taxi command: reads Auto Ontology over its REST API, or a saved snapshot, and writes Taxi packages; and its taxi-to-ao command, which writes a Taxi project as a reference ontology</description>
 
    <properties>
       <main.class>lang.taxi.formats.autoontology.cli.MainKt</main.class>

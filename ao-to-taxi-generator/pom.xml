@@ -11,7 +11,7 @@
 
    <artifactId>ao-to-taxi-generator</artifactId>
    <name>ao-to-taxi-generator</name>
-   <description>Turns a snapshot of an Auto Ontology ontology into Taxi packages. No CLI and no HTTP: a library.</description>
+   <description>Turns a snapshot of an Auto Ontology ontology into Taxi packages, and a Taxi project into an Auto Ontology reference ontology. No CLI and no HTTP: a library.</description>
 
    <dependencies>
       <dependency>
@@ -31,6 +31,11 @@
       <dependency>
          <groupId>com.fasterxml.jackson.module</groupId>
          <artifactId>jackson-module-kotlin</artifactId>
+      </dependency>
+      <!-- Auto Ontology's reference ontology document is YAML -->
+      <dependency>
+         <groupId>com.fasterxml.jackson.dataformat</groupId>
+         <artifactId>jackson-dataformat-yaml</artifactId>
       </dependency>
       <!-- Rewrites a metric's SQL to run at its grain -->
       <dependency>

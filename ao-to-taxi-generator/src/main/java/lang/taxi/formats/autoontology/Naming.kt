@@ -14,6 +14,17 @@ internal fun identifier(text: String): String =
       .joinToString("") { it.replaceFirstChar(Char::uppercaseChar) }
 
 /**
+ * A name to show people, from a Taxi type name: LegalEntity becomes "Legal Entity", CustomerID "Customer ID".
+ * The reverse of [pascal], so "Legal Entity" survives the trip to Taxi and back.
+ */
+internal fun displayName(name: String): String =
+   name.split('_').flatMap { it.split(WORD_BOUNDARY) }.filter { it.isNotEmpty() }.joinToString(" ")
+
+// Between a lower case letter and a capital, before the last capital of a run followed by a lower case letter
+// (IDNumber is ID Number), and between letters and digits
+private val WORD_BOUNDARY = Regex("(?<=[a-z])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])|(?<=[A-Za-z])(?=[0-9])|(?<=[0-9])(?=[A-Za-z])")
+
+/**
  * The Taxi primitive for a SQL column type name, as Auto Ontology reports it (eg `integer`, `numeric(10,2)`,
  * `timestamp with time zone`). Follows Orbital's JDBC connector, which maps every timestamp to Instant.
  */
@@ -31,4 +42,23 @@ internal fun primitiveFor(sqlType: String?): PrimitiveType {
       startsWithWord("bool", "boolean", "bit") -> PrimitiveType.BOOLEAN
       else -> PrimitiveType.STRING
    }
+}
+
+/**
+ * The Auto Ontology datatype for a Taxi primitive, or null for one that holds no data (Any, Void, Nothing).
+ * Auto Ontology's datatypes are the SQL type names of the columns it read, so these are SQL type names too, and
+ * [primitiveFor] reads each back as the same primitive (except DateTime, as every timestamp is read as an Instant).
+ */
+internal fun datatypeFor(primitive: PrimitiveType): String? = when (primitive) {
+   PrimitiveType.STRING -> "text"
+   PrimitiveType.INTEGER -> "integer"
+   PrimitiveType.LONG -> "bigint"
+   PrimitiveType.DECIMAL -> "numeric"
+   PrimitiveType.DOUBLE -> "double precision"
+   PrimitiveType.BOOLEAN -> "boolean"
+   PrimitiveType.LOCAL_DATE -> "date"
+   PrimitiveType.TIME -> "time"
+   PrimitiveType.DATE_TIME -> "timestamp"
+   PrimitiveType.INSTANT -> "timestamp with time zone"
+   else -> null
 }

@@ -56,8 +56,12 @@ class Options {
  * `ao-to-taxi --profile ao-import.conf --output generated/ --url https://ao.example.com`
  *
  * Returns the exit code: 0 when the packages were written, 1 when the export failed, 2 for a usage error.
+ *
+ * `ao-to-taxi taxi-to-ao ...` runs the other direction instead: see [runTaxiToAo]. It's a command of the same binary,
+ * so there's one download per platform, and `ao-to-taxi --profile ...` works as it always has.
  */
 fun run(args: Array<String>, env: Map<String, String> = System.getenv(), out: PrintStream = System.out, err: PrintStream = System.err): Int {
+   if (args.firstOrNull() == TAXI_TO_AO) return runTaxiToAo(args.copyOfRange(1, args.size), env, out, err)
    val options = Options()
    val commander = JCommander.newBuilder().addObject(options).programName("ao-to-taxi").build()
    try {
@@ -66,6 +70,7 @@ fun run(args: Array<String>, env: Map<String, String> = System.getenv(), out: Pr
          val usage = StringBuilder()
          commander.usageFormatter.usage(usage)
          out.print(usage)
+         out.println("\nTo write a Taxi project's concepts as an Auto Ontology reference ontology: ao-to-taxi $TAXI_TO_AO --help")
          return 0
       }
       if ((options.url == null) == (options.snapshot == null)) throw ParameterException("Give one of --url or --snapshot")
@@ -145,7 +150,7 @@ private fun deleteWithoutFollowingLinks(path: Path) {
 }
 
 /** An error in plain words: what went wrong, without a stack trace. */
-private fun describe(e: Exception): String = when (e) {
+internal fun describe(e: Exception): String = when (e) {
    is AutoOntologyExportException, is AutoOntologyException -> e.message.orEmpty()
    is NoSuchFileException -> "No such file: ${e.file}"
    is ConnectException, is HttpConnectTimeoutException -> "Couldn't connect to Auto Ontology: ${e.message ?: e.javaClass.simpleName}"
@@ -158,5 +163,6 @@ private fun describe(e: Exception): String = when (e) {
 private val NAME = Regex("""(?m)^\s*name\s*[:=]\s*(\S+)""")
 
 fun main(args: Array<String>) {
+   quietLibraryLogging()
    exitProcess(run(args))
 }

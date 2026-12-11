@@ -13,66 +13,6 @@ import lang.taxi.generators.Level
 import lang.taxi.types.ObjectType
 import lang.taxi.types.PrimitiveType
 
-/**
- * A small shop: one database with customers and orders, described by two terms.
- */
-private fun shopSnapshot(
-   orderAttributeName: String = "Customer",
-   sqlAttributeSql: String = "SELECT SUM(total) AS revenue FROM sales.orders WHERE status = 'paid'",
-   extraDatabase: AoDatabase? = null
-): AutoOntologySnapshot {
-   val customers = AoTable(
-      "t-customers", "customers", "People who buy things.", pk = listOf("id"),
-      columns = listOf(
-         AoColumn("c-customer-id", "id", "integer", isNullable = false, isUnique = true),
-         AoColumn("c-customer-name", "name", "character varying"),
-      )
-   )
-   val orders = AoTable(
-      "t-orders", "orders", columns = listOf(
-         AoColumn("c-order-id", "order_id", "bigint", isNullable = false, isUnique = true),
-         AoColumn("c-order-customer", "customer_id", "integer", isNullable = false),
-         AoColumn("c-order-total", "total", "numeric(10,2)"),
-         AoColumn("c-order-placed", "placed_at", "timestamp with time zone"),
-         AoColumn("c-order-note", "order-note", "text"),
-      )
-   )
-   val customer = AoTerm(
-      "term-customer", "Customer", "Someone who buys.", "certified", AoTermDetail(listOf(AoTableRef("t-customers"))),
-      columnAttributes = listOf(
-         AoColumnAttribute("a-customer-id", "Customer ID", "The customer's number.", certified = true, primaryColumn = AoColumnRef("c-customer-id")),
-         AoColumnAttribute("a-customer-name", "Name", "What they're called.", certified = false, primaryColumn = AoColumnRef("c-customer-name")),
-      )
-   )
-   val order = AoTerm(
-      "term-order", "Order", "A purchase.", "partial", AoTermDetail(listOf(AoTableRef("t-orders"))),
-      columnAttributes = listOf(
-         AoColumnAttribute("a-order-id", "Order ID", certified = true, primaryColumn = AoColumnRef("c-order-id")),
-         AoColumnAttribute("a-order-customer", orderAttributeName, certified = true, primaryColumn = AoColumnRef("c-order-customer")),
-         AoColumnAttribute("a-order-total", "Total", certified = true, primaryColumn = AoColumnRef("c-order-total")),
-      ),
-      sqlAttributes = listOf(AoSqlAttribute("m-revenue", "Revenue", "Paid order totals.", certified = true, sql = sqlAttributeSql))
-   )
-   return AutoOntologySnapshot(
-      source = "http://ao.test", takenAt = "2026-12-09T00:00:00Z", terms = listOf(customer, order),
-      modelExport = AoModelExport(
-         AoDataLayer(
-            databases = listOfNotNull(AoDatabase("db-shop", "postgres", listOf(AoSchema("sales", "shop", listOf(customers, orders)))), extraDatabase),
-            foreignKeys = listOf(AoForeignKey("c-order-customer", "c-customer-id"))
-         )
-      )
-   )
-}
-
-private fun profile(extra: String = "") = ImportProfile.parse(
-   """
-   namespace: shop.ontology
-   packages { vocabulary { name: "shop/ontology", version: "1.0.0" } }
-   sqlAttributeKeys { Revenue: CustomerID }
-   $extra
-   """.trimIndent()
-)
-
 private fun ExportResult.compile(): TaxiDocument = compileOrFail(packages.flatMap { it.sources.values } + orbitalJdbcStub())
 
 class AutoOntologyTaxiGeneratorSpec : DescribeSpec({
@@ -88,7 +28,7 @@ class AutoOntologyTaxiGeneratorSpec : DescribeSpec({
    }
 
    describe("the vocabulary") {
-      val result = AutoOntologyTaxiGenerator(profile()).generate(shopSnapshot())
+      val result = AutoOntologyTaxiGenerator(shopProfile()).generate(shopSnapshot())
       val doc = result.compile()
 
       it("gives a column with a foreign key the type of the column it refers to") {
@@ -118,7 +58,7 @@ class AutoOntologyTaxiGeneratorSpec : DescribeSpec({
    }
 
    describe("the bindings") {
-      val doc = AutoOntologyTaxiGenerator(profile("connections { shop: shop-postgres }")).generate(shopSnapshot()).compile()
+      val doc = AutoOntologyTaxiGenerator(shopProfile("connections { shop: shop-postgres }")).generate(shopSnapshot()).compile()
 
       it("binds each table to its Orbital connection, keyed and nullable as the database says") {
          val order = doc.objectType("shop.ontology.bindings.shop.Order")
@@ -133,7 +73,7 @@ class AutoOntologyTaxiGeneratorSpec : DescribeSpec({
       }
 
       it("warns when a SQL attribute's key type isn't a column of its table, and falls back to the table's primary key") {
-         val result = AutoOntologyTaxiGenerator(profile().copy(sqlAttributeKeys = mapOf("Revenue" to "NoSuchType"))).generate(shopSnapshot())
+         val result = AutoOntologyTaxiGenerator(shopProfile().copy(sqlAttributeKeys = mapOf("Revenue" to "NoSuchType"))).generate(shopSnapshot())
          result.messages.single { it.level == Level.WARN }.message shouldContain "key type NoSuchType"
          result.compile().service("shop.ontology.bindings.shop.ShopDatabase").operation("revenueFor").parameters.single().type.qualifiedName shouldBe "shop.ontology.OrderID"
       }
@@ -149,7 +89,7 @@ class AutoOntologyTaxiGeneratorSpec : DescribeSpec({
                })
             })))
          }
-         AutoOntologyTaxiGenerator(profile()).generate(mixedCase).compile().service("shop.ontology.bindings.shop.ShopDatabase")
+         AutoOntologyTaxiGenerator(shopProfile()).generate(mixedCase).compile().service("shop.ontology.bindings.shop.ShopDatabase")
             .operation("revenueFor").annotations.single().parameters["sql"] shouldBe
             "SELECT \"CustomerId\", SUM(total) AS revenue FROM sales.orders WHERE \"CustomerId\" = :key AND (status = 'paid') GROUP BY \"CustomerId\" "
       }
@@ -158,7 +98,7 @@ class AutoOntologyTaxiGeneratorSpec : DescribeSpec({
          val warehouse = AoDatabase("db-warehouse", "postgres", listOf(AoSchema("sales", "warehouse", listOf(
             AoTable("t-w-orders", "orders", columns = listOf(AoColumn("c-w-id", "order_id", "bigint", isNullable = false, isUnique = true), AoColumn("c-w-total", "total", "numeric")))
          ))))
-         val doc = AutoOntologyTaxiGenerator(profile()).generate(shopSnapshot(extraDatabase = warehouse)).compile()
+         val doc = AutoOntologyTaxiGenerator(shopProfile()).generate(shopSnapshot(extraDatabase = warehouse)).compile()
          doc.service("shop.ontology.bindings.shop.ShopDatabase").operations.map { it.name } shouldContainExactly listOf("revenueFor")
          doc.service("shop.ontology.bindings.warehouse.WarehouseDatabase").operations shouldHaveSize 0
       }
@@ -178,7 +118,7 @@ class AutoOntologyTaxiGeneratorSpec : DescribeSpec({
                databases = listOf(db.copy(schemas = db.schemas + copyOfCustomers("archive") + copyOfCustomers("legacy")))
             ))
          )
-         val customerKeys = profile("""identities: [{ type: CustomerKey, inherits: Int, columns: [shop.sales.customers.id, shop.archive.customers.id, shop.legacy.customers.id] }]""")
+         val customerKeys = shopProfile("""identities: [{ type: CustomerKey, inherits: Int, columns: [shop.sales.customers.id, shop.archive.customers.id, shop.legacy.customers.id] }]""")
          val models = AutoOntologyTaxiGenerator(customerKeys).generate(snapshot).compile().types
             .map { it.qualifiedName }.filter { it.startsWith("shop.ontology.bindings.shop.Customer") }
          models shouldContainExactlyInAnyOrder listOf(
@@ -196,13 +136,13 @@ class AutoOntologyTaxiGeneratorSpec : DescribeSpec({
 
    describe("packaging") {
       it("splits vocabulary and bindings by default, naming the bindings after the vocabulary") {
-         val result = AutoOntologyTaxiGenerator(profile()).generate(shopSnapshot())
+         val result = AutoOntologyTaxiGenerator(shopProfile()).generate(shopSnapshot())
          result.packages.map { it.name } shouldContainExactly listOf(AutoOntologyAnnotations.PACKAGE, "shop/ontology", "shop/ontology-bindings")
          result.packages.last().taxiConf shouldContain "\"shop/ontology\""
       }
 
       it("puts them in one package when asked, and says it can't go on TaxiHub") {
-         val result = AutoOntologyTaxiGenerator(profile("packaging: single")).generate(shopSnapshot())
+         val result = AutoOntologyTaxiGenerator(shopProfile("packaging: single")).generate(shopSnapshot())
          result.packages.map { it.name } shouldContainExactly listOf(AutoOntologyAnnotations.PACKAGE, "shop/ontology")
          result.packages.last().dependencies shouldBe mapOf(AutoOntologyAnnotations.PACKAGE to AutoOntologyAnnotations.VERSION)
          result.packages.last().taxiConf shouldContain "name: shop/ontology"
@@ -226,7 +166,7 @@ class AutoOntologyTaxiGeneratorSpec : DescribeSpec({
                }
             )
          }
-         val error = shouldThrow<AutoOntologyExportException> { AutoOntologyTaxiGenerator(profile()).generate(clashing) }
+         val error = shouldThrow<AutoOntologyExportException> { AutoOntologyTaxiGenerator(shopProfile()).generate(clashing) }
          error.message shouldContain "CustomerID: shop.sales.customers.id, shop.sales.orders.customer_id"
          error.message shouldContain "pinned"
       }
@@ -239,17 +179,17 @@ class AutoOntologyTaxiGeneratorSpec : DescribeSpec({
             "reads a table that isn't catalogued" to "SELECT SUM(x) AS revenue FROM elsewhere.things",
          )
       ) { (_, sql) ->
-         val result = AutoOntologyTaxiGenerator(profile()).generate(shopSnapshot(sqlAttributeSql = sql))
+         val result = AutoOntologyTaxiGenerator(shopProfile()).generate(shopSnapshot(sqlAttributeSql = sql))
          result.messages.filter { it.level == Level.WARN }.map { it.message }.single() shouldContain "SQL attribute 'Revenue' on Order isn't published"
          result.compile().service("shop.ontology.bindings.shop.ShopDatabase").operations shouldHaveSize 0
       }
 
       it("leaves out skipped databases") {
          val questions = AoDatabase("db-q", "duckdb", listOf(AoSchema("questions", "orbital", listOf(AoTable("t-q", "q", columns = listOf(AoColumn("c-q", "x", "text")))))))
-         val result = AutoOntologyTaxiGenerator(profile("skipDatabases: [orbital]")).generate(shopSnapshot(extraDatabase = questions))
+         val result = AutoOntologyTaxiGenerator(shopProfile("skipDatabases: [orbital]")).generate(shopSnapshot(extraDatabase = questions))
          val doc = result.compile()
          doc.types.map { it.qualifiedName }.filter { it.startsWith("shop.") } shouldContainExactlyInAnyOrder
-            AutoOntologyTaxiGenerator(profile()).generate(shopSnapshot()).compile().types.map { it.qualifiedName }.filter { it.startsWith("shop.") }
+            AutoOntologyTaxiGenerator(shopProfile()).generate(shopSnapshot()).compile().types.map { it.qualifiedName }.filter { it.startsWith("shop.") }
       }
    }
 })

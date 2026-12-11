@@ -37,6 +37,10 @@ class CliSpec : DescribeSpec({
          read.source shouldBe url
       }
 
+      it("reads no reference ontologies from an Auto Ontology without those routes, rather than failing") {
+         AutoOntologyClient(url, API_KEY).snapshot().referenceOntologies.shouldBeEmpty()
+      }
+
       it("says when the API token is wrong") {
          shouldThrow<AutoOntologyException> { AutoOntologyClient(url, "wrong").snapshot() }.message shouldContain "is the API token right?"
       }
@@ -49,6 +53,31 @@ class CliSpec : DescribeSpec({
          run.out shouldContain "Wrote com.acme/acme-ontology 0.1.0"
          compileErrors(output.resolve("packages")).shouldBeEmpty()
          ao2taxi("--profile", "$profileFile", "--output", "$output/again", "--snapshot", "$saved").exitCode shouldBe 0
+      }
+   }
+
+   describe("certified matches to a reference ontology") {
+      val server = fakeAutoOntology(snapshotPath = matchedSnapshotFile)
+      afterSpec { server.stop(0) }
+      val url = "http://127.0.0.1:${server.address.port}"
+
+      it("reads the matches and the reference ontologies, paging through the reference terms") {
+         val read = AutoOntologyClient(url, API_KEY).snapshot()
+         val saved = AutoOntologySnapshot.read(matchedSnapshotFile)
+         read.copy(source = saved.source, takenAt = saved.takenAt) shouldBe saved
+         read.referenceOntologies.single().terms.size shouldBe 5
+      }
+
+      it("writes the matched example's packages, from a server or a saved snapshot") {
+         val output = Files.createTempDirectory("ao-to-taxi")
+         val saved = output.resolve("snapshot.json")
+         val run = ao2taxi("--profile", "$matchedProfileFile", "--output", "$output/from-server", "--url", url, "--save-snapshot", "$saved", env = mapOf("AO_API_KEY" to API_KEY))
+         run.exitCode shouldBe 0
+         run.err shouldContain "WARN: billing.billing.invoices (term Invoice) is certified as acme.billing.Invoice, but isn't written as satisfying it"
+         ao2taxi("--profile", "$matchedProfileFile", "--output", "$output/from-saved", "--snapshot", "$saved").exitCode shouldBe 0
+         files(output.resolve("from-saved")) shouldBe files(output.resolve("from-server"))
+         ao2taxi("--profile", "$matchedProfileFile", "--output", "$output/from-fixture", "--snapshot", "$matchedSnapshotFile").exitCode shouldBe 0
+         files(output.resolve("from-fixture")) shouldBe files(matchedExpected)
       }
    }
 
@@ -143,3 +172,8 @@ class CliSpec : DescribeSpec({
       }
    }
 })
+
+/** Every file under [dir], by its path relative to it. */
+internal fun files(dir: Path): Map<String, String> = Files.walk(dir).use { paths ->
+   paths.filter { Files.isRegularFile(it) }.toList().associate { dir.relativize(it).joinToString("/") to it.readText() }
+}

@@ -25,6 +25,10 @@
       <!-- The version Taxi runs on (Spring Boot 3.3.5's), so its jars and ours agree -->
       <jackson.version>2.17.2</jackson.version>
       <jsqlparser.version>5.3</jsqlparser.version>
+      <!-- Guava before 33.5 uses sun.misc.Unsafe, and from Java 24 that prints a four line "terminally deprecated
+           method in sun.misc.Unsafe" warning each time the tool starts, from both the Java version and the native
+           binary. 33.5 doesn't. -->
+      <guava.version>33.5.0-jre</guava.version>
       <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
    </properties>
 
@@ -68,6 +72,11 @@
             <groupId>org.taxilang</groupId>
             <artifactId>lang-to-taxi-api</artifactId>
             <version>${taxi.version}</version>
+         </dependency>
+         <dependency>
+            <groupId>com.google.guava</groupId>
+            <artifactId>guava</artifactId>
+            <version>${guava.version}</version>
          </dependency>
          <dependency>
             <groupId>com.typesafe</groupId>

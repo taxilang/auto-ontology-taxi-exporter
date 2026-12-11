@@ -6,6 +6,7 @@ import lang.taxi.generators.Level
 import lang.taxi.generators.Message
 import lang.taxi.generators.SchemaWriter
 import lang.taxi.messages.Severity
+import lang.taxi.ontology.Cardinality
 import lang.taxi.packages.TaxiPackageProject
 import lang.taxi.services.Operation
 import lang.taxi.services.Parameter
@@ -14,6 +15,8 @@ import lang.taxi.services.ServiceMember
 import lang.taxi.types.Annotation
 import lang.taxi.types.ArrayType
 import lang.taxi.types.CompilationUnit
+import lang.taxi.types.Concept
+import lang.taxi.types.ConceptDefinition
 import lang.taxi.types.EnumDefinition
 import lang.taxi.types.EnumType
 import lang.taxi.types.EnumValue
@@ -52,6 +55,11 @@ class AutoOntologyExportException(message: String) : RuntimeException(message)
  *   per table, and an `@SqlQuery` operation per SQL attribute, looked up by its key. They use Orbital's JDBC annotations.
  *
  * Vocabulary and bindings are two packages, or one, as the profile's [ImportProfile.packaging] says.
+ *
+ * Certified matches to a reference ontology written from a Taxi project (see [ReferenceMatches]) reuse that project's
+ * types: a column certified as a concept member is typed with the member's type, and no vocabulary type is generated
+ * for it; a model whose term is certified as a concept satisfies it, when Taxi would accept that. The bindings then
+ * depend on the project's package.
  */
 class AutoOntologyTaxiGenerator(private val profile: ImportProfile) {
 
@@ -89,7 +97,22 @@ class AutoOntologyTaxiGenerator(private val profile: ImportProfile) {
          }
       }
 
-      /** Each column's type name, unqualified. */
+      private val matches = ReferenceMatches(snapshot, catalog, terms.map { it.id }.toSet())
+
+      /** Each column certified as a concept member, to that match. */
+      private val memberMatch = sortedMapOf<String, ReferenceMatches.Match>()
+
+      /** The types of concept members that columns are certified as, by qualified name, and a match to each. */
+      private val externalTypes = mutableMapOf<String, ObjectType>()
+      private val externalMatch = mutableMapOf<String, ReferenceMatches.Match>()
+
+      /** The concepts models are written as satisfying, to their members (empty when they couldn't be checked). */
+      private val satisfiedConcepts = sortedMapOf<String, List<ConceptMemberStub>>()
+
+      /** The reference ontologies the bindings use, to the version matched: each is a dependency. */
+      private val usedOntologies = sortedMapOf<String, String>()
+
+      /** Each column's type name: unqualified for a vocabulary type, qualified for a concept member's type. */
       private val columnType = mutableMapOf<String, String>()
 
       /** A generated (not fixed) type name, to the columns it was generated from: more than one is a collision. */
@@ -98,8 +121,10 @@ class AutoOntologyTaxiGenerator(private val profile: ImportProfile) {
       private val vocabulary = mutableMapOf<String, Type>()
 
       fun run(): ExportResult {
+         checkMatches()
          catalog.columns.keys.forEach { columnType[it] = resolveType(it, mutableSetOf()) }
          checkForCollisions()
+         buildExternalTypes()
          buildSemanticTypes()
          val sqlAttributes = buildSqlAttributeTypes()
          buildEnums()
@@ -107,21 +132,24 @@ class AutoOntologyTaxiGenerator(private val profile: ImportProfile) {
          val vocabularySources = write(TaxiDocument(vocabulary.values.sortedBy { it.qualifiedName }.toSet(), emptySet()))
          val bindingSources = catalog.databases.flatMap { database -> write(bindings(database, sqlAttributes)).toList() }.toMap()
          validate("vocabulary", vocabularySources.values)
-         validate("bindings", vocabularySources.values + bindingSources.values + ORBITAL_JDBC_DECLARATIONS)
+         validate("bindings", vocabularySources.values + bindingSources.values + ORBITAL_JDBC_DECLARATIONS + externalDeclarations())
          reportUnpublishedSqlAttributes(sqlAttributes)
+         reportMatchesLeftOut()
          return ExportResult(packages(vocabularySources, bindingSources), messages)
       }
 
       // ---------------------------------------------------------------- vocabulary
 
       /**
-       * A column's type: the one the profile fixes for it; else the type of the column it refers to (Auto Ontology's
+       * A column's type: the one the profile fixes for it; else the concept member's type it's certified as; else the
+       * type of the column it refers to (Auto Ontology's
        * inferred reference first, then a declared foreign key); else a name from its term and attribute; else, for
        * a column no term describes, a name from its table and column.
        */
       private fun resolveType(column: String, seen: MutableSet<String>): String {
          columnType[column]?.let { return it }
          fixedTypes[column]?.let { return it }
+         memberMatch[column]?.let { return it.memberType }
          val attribute = attributeByColumn[column]?.second
          if (seen.add(column)) {
             val references = listOfNotNull(attribute?.let { catalog.semanticForeignKeyTarget[it.id] }) +
@@ -152,9 +180,154 @@ class AutoOntologyTaxiGenerator(private val profile: ImportProfile) {
          }
       }
 
+      // ---------------------------------------------------------------- certified matches
+
+      /**
+       * Refuses a column the profile and a certified match both give a type, and a column certified as members of
+       * different types: either way, it can't tell which is meant.
+       */
+      private fun checkMatches() {
+         val profileSays = buildMap {
+            profile.identities.forEach { identity -> identity.columns.forEach { put(it, "the profile's identity ${identity.type} lists it") } }
+            profile.pinned.forEach { (column, name) -> put(column, "the profile pins it as $name") }
+            profile.codeLists.forEach { codeList ->
+               codeList.canonicalSources.forEach { put(it, "the profile's code list ${codeList.enum} holds its values") }
+               codeList.vocabularies.forEach { vocabulary -> vocabulary.columns.forEach { put(it, "the profile's code list ${vocabulary.enum} holds its values") } }
+            }
+         }
+         val withProfile = mutableListOf<String>()
+         val ofDifferentTypes = mutableListOf<String>()
+         matches.byColumn.toSortedMap().forEach { (column, columnMatches) ->
+            if (columnMatches.map { it.memberType }.distinct().size > 1) ofDifferentTypes += "- $column: ${columnMatches.joinToString(", ") { it.id }}"
+            profileSays[column]?.let { withProfile += "- $column: certified as ${columnMatches.joinToString(" and ") { it.id }}, and $it" }
+            memberMatch[column] = columnMatches.first()
+         }
+         val problems = listOfNotNull(
+            withProfile.takeIf { it.isNotEmpty() }?.let {
+               "A certified match and the profile both say what type these columns are. Take each out of the profile, or reject its match in Auto Ontology:\n" + it.joinToString("\n")
+            },
+            ofDifferentTypes.takeIf { it.isNotEmpty() }?.let {
+               "These columns are certified as concept members of different types. Reject all but one match of each in Auto Ontology:\n" + it.joinToString("\n")
+            }
+         )
+         if (problems.isNotEmpty()) throw AutoOntologyExportException(problems.joinToString("\n"))
+      }
+
+      /**
+       * A stand-in for each concept member type a column is certified as, so fields can refer to it. It isn't written:
+       * it's declared by the Taxi project the reference ontology came from. Warns when the column's SQL type and the
+       * member's datatype in the reference ontology map to different Taxi primitives.
+       */
+      private fun buildExternalTypes() {
+         memberMatch.forEach { (column, match) ->
+            val catalogColumn = catalog.columns.getValue(column).column
+            val columnPrimitive = primitiveFor(catalogColumn.type)
+            val datatype = matches.attribute(match)?.datatype?.removeSuffix("[]").orEmpty()
+            val memberPrimitive = datatype.takeIf { it.isNotEmpty() }?.let { primitiveFor(it) }
+            if (memberPrimitive != null && memberPrimitive != columnPrimitive) {
+               warn(
+                  "$column is ${catalogColumn.type}, but ${match.id} is $datatype in ${match.ontology} ${match.version}: they are " +
+                     "different Taxi types (${columnPrimitive.declaration} and ${memberPrimitive.declaration}). It's typed ${match.memberType}, as certified; check the match."
+               )
+            }
+            externalTypes.getOrPut(match.memberType) { semanticType(match.memberType, memberPrimitive ?: columnPrimitive, null, emptyList(), qualify = false) }
+            externalMatch.putIfAbsent(match.memberType, match)
+         }
+      }
+
+      /** A member of a concept a model satisfies, as the reference ontology describes it. */
+      private data class ConceptMemberStub(val type: String, val cardinality: Cardinality, val primitive: PrimitiveType)
+
+      /**
+       * The concepts the model of [table] satisfies: those its term is certified as, where Taxi would accept it. Taxi
+       * checks each member of the concept against the model's fields of its type: `T` needs exactly one that can't be
+       * empty, `T?` at most one, and `T[]` at least one. Where it would reject the model, it's written without
+       * `satisfies`, with a warning. A concept from a reference ontology that wasn't read can't be checked: it's
+       * written, with a note.
+       */
+      private fun conceptsSatisfied(term: AoTerm, table: Catalog.CatalogTable, fields: List<Field>): List<Concept> {
+         val where = "${table.key} (term ${term.name})"
+         return matches.byTerm[term.id].orEmpty().distinctBy { it.id }.mapNotNull { match ->
+            if (matches.ontology(match) == null) {
+               info("$where is written as satisfying ${match.id} without checking it has the concept's members, as the reference ontology ${match.ontology} ${match.version} wasn't read from Auto Ontology")
+               satisfiedConcepts.putIfAbsent(match.id, emptyList())
+               return@mapNotNull concept(match)
+            }
+            val referenceTerm = matches.term(match) ?: run {
+               warn("$where is certified as ${match.id}, which isn't a term of ${match.ontology} ${match.version}, so it isn't written as satisfying it")
+               return@mapNotNull null
+            }
+            val members = referenceTerm.attributes.filter { it.importedId.contains("::") }.map { attribute ->
+               val datatype = attribute.datatype.removeSuffix("[]")
+               ConceptMemberStub(attribute.importedId.substringAfter("::"), ReferenceMatches.cardinalityOf(attribute), if (datatype.isEmpty()) PrimitiveType.STRING else primitiveFor(datatype))
+            }
+            val problems = unsatisfiedMembers(members, fields)
+            if (problems.isNotEmpty()) {
+               warn("$where is certified as ${match.id}, but isn't written as satisfying it, as Taxi would refuse it: ${problems.joinToString("; ")}. Certify the columns it needs in Auto Ontology, or reject the match.")
+               return@mapNotNull null
+            }
+            satisfiedConcepts[match.id] = members
+            concept(match)
+         }
+      }
+
+      /** Why the [fields] don't provide the concept's [members], as Taxi decides it. Empty when they do. */
+      private fun unsatisfiedMembers(members: List<ConceptMemberStub>, fields: List<Field>): List<String> {
+         val missing = mutableListOf<String>()
+         val problems = mutableListOf<String>()
+         members.forEach { member ->
+            val ofType = fields.filter { it.type.qualifiedName == member.type }
+            val usable = ofType.filter { member.cardinality.rejects(Cardinality.of(it.type, it.nullable), collectionOnly = false) == null }
+            val described = ReferenceMatches.describe(member.type, member.cardinality)
+            when {
+               usable.size > 1 && member.cardinality != Cardinality.Many ->
+                  problems += "columns ${plainList(usable.map { it.name })} are all ${member.type}, and Taxi can't tell which one is the concept's $described"
+               usable.isEmpty() && ofType.isNotEmpty() && member.cardinality == Cardinality.One ->
+                  problems += "it needs a value of ${member.type}, and ${plainList(ofType.map { it.name })} can be empty"
+               usable.isEmpty() && member.cardinality != Cardinality.ZeroOrOne -> missing += described
+            }
+         }
+         if (missing.isNotEmpty()) problems.add(0, "no column is certified as ${if (missing.size == 1) "its member" else "its members"} ${missing.joinToString(", ")}")
+         return problems
+      }
+
+      private fun concept(match: ReferenceMatches.Match): Concept {
+         usedOntologies.putIfAbsent(match.ontology, match.version)
+         return Concept(match.id, ConceptDefinition(compilationUnit = CompilationUnit.unspecified()))
+      }
+
+      /**
+       * Declarations of the concepts and member types the bindings refer to, but which the Taxi project the reference
+       * ontology came from declares. They're only used to compile the bindings here, and never written. A concept is
+       * declared with the members the reference ontology gives it, so compiling also checks the model satisfies it.
+       */
+      private fun externalDeclarations(): List<String> {
+         val types = sortedMapOf<String, PrimitiveType>()
+         externalTypes.forEach { (name, type) -> types[name] = type.basePrimitive ?: PrimitiveType.STRING }
+         satisfiedConcepts.values.flatten().forEach { types.putIfAbsent(it.type, it.primitive) }
+         val declarations = types.map { (name, primitive) -> name to "type ${name.substringAfterLast('.')} inherits ${primitive.qualifiedName}" } +
+            satisfiedConcepts.map { (name, members) ->
+               name to "concept ${name.substringAfterLast('.')} { ${members.joinToString(", ") { ReferenceMatches.describe(it.type, it.cardinality) }} }"
+            }
+         return declarations.groupBy({ it.first.substringBeforeLast('.', "") }, { it.second }).map { (namespace, lines) ->
+            if (namespace.isEmpty()) lines.joinToString("\n") else "namespace $namespace {\n${lines.joinToString("\n") { "   $it" }}\n}"
+         }
+      }
+
+      private fun reportMatchesLeftOut() {
+         matches.unusable.forEach { warn(it) }
+         when (val suggested = matches.suggested) {
+            0 -> {}
+            1 -> info("1 suggested match to a reference ontology isn't used, as only certified ones are: review it in Auto Ontology")
+            else -> info("$suggested suggested matches to reference ontologies aren't used, as only certified ones are: review them in Auto Ontology")
+         }
+      }
+
+      // ---------------------------------------------------------------- semantic types
+
       private fun buildSemanticTypes() {
          val identities = profile.identities.associateBy { it.type }
-         columnType.entries.filter { it.value !in enumNames }.groupBy({ it.value }, { it.key }).forEach { (name, columns) ->
+         columnType.entries.filter { it.value !in enumNames && it.value !in externalTypes }.groupBy({ it.value }, { it.key }).forEach { (name, columns) ->
             val primitives = columns.map { primitiveFor(catalog.columns.getValue(it).column.type) }.distinct()
             val primitive = identities[name]?.let { PrimitiveType.fromDeclaration(it.inherits) } ?: primitives.first()
             if (identities[name] == null && primitives.size > 1) {
@@ -241,9 +414,11 @@ class AutoOntologyTaxiGenerator(private val profile: ImportProfile) {
                   compilationUnit = CompilationUnit.unspecified()
                )
             }
+            fields.forEach { field -> externalMatch[field.type.qualifiedName]?.let { usedOntologies.putIfAbsent(it.ontology, it.version) } }
             val model = model(
                "$namespace.$modelName", fields, term?.description ?: table.table.description,
-               listOf(Annotation(ORBITAL_TABLE, mapOf("connection" to connection, "schema" to table.schema, "table" to table.table.name)))
+               listOf(Annotation(ORBITAL_TABLE, mapOf("connection" to connection, "schema" to table.schema, "table" to table.table.name))),
+               term?.let { conceptsSatisfied(it, table, fields) }.orEmpty()
             )
             models += model
             members += TableMember(table.table.name, emptyList(), ArrayType.of(model), listOf(CompilationUnit.unspecified()))
@@ -329,7 +504,7 @@ class AutoOntologyTaxiGenerator(private val profile: ImportProfile) {
                annotations,
                GeneratedPackage(vocabularyPackage.name, vocabularyPackage.version, onAnnotations, vocabularySources),
                profile.packages.bindingsOrDefault.takeIf { bindingSources.isNotEmpty() }?.let {
-                  GeneratedPackage(it.name, it.version, mapOf(vocabularyPackage.name to vocabularyPackage.version), bindingSources)
+                  GeneratedPackage(it.name, it.version, mapOf(vocabularyPackage.name to vocabularyPackage.version) + usedOntologies, bindingSources)
                }
             )
 
@@ -337,7 +512,7 @@ class AutoOntologyTaxiGenerator(private val profile: ImportProfile) {
                if (bindingSources.isNotEmpty()) {
                   info("${vocabularyPackage.name} holds the bindings, which use Orbital's JDBC annotations, so it can't be published to TaxiHub")
                }
-               listOf(annotations, GeneratedPackage(vocabularyPackage.name, vocabularyPackage.version, onAnnotations, vocabularySources + bindingSources))
+               listOf(annotations, GeneratedPackage(vocabularyPackage.name, vocabularyPackage.version, onAnnotations + usedOntologies, vocabularySources + bindingSources))
             }
          }
       }
@@ -364,12 +539,12 @@ class AutoOntologyTaxiGenerator(private val profile: ImportProfile) {
       // ---------------------------------------------------------------- helpers
 
       private fun qualified(name: String) = "${profile.namespace}.$name"
-      private fun vocabularyType(name: String): Type = vocabulary[name] ?: error("No vocabulary type $name")
+      private fun vocabularyType(name: String): Type = vocabulary[name] ?: externalTypes[name] ?: error("No vocabulary type $name")
       private fun warn(message: String) { messages += Message(Level.WARN, message) }
       private fun info(message: String) { messages += Message(Level.INFO, message) }
 
-      private fun semanticType(name: String, inherits: PrimitiveType, doc: String?, annotations: List<Annotation>) = ObjectType(
-         qualified(name),
+      private fun semanticType(name: String, inherits: PrimitiveType, doc: String?, annotations: List<Annotation>, qualify: Boolean = true) = ObjectType(
+         if (qualify) qualified(name) else name,
          ObjectTypeDefinition(
             inheritsFrom = listOf(inherits),
             annotations = annotations.toSet(),
@@ -378,16 +553,21 @@ class AutoOntologyTaxiGenerator(private val profile: ImportProfile) {
          )
       )
 
-      private fun model(qualifiedName: String, fields: List<Field>, doc: String?, annotations: List<Annotation>) = ObjectType(
+      private fun model(qualifiedName: String, fields: List<Field>, doc: String?, annotations: List<Annotation>, satisfies: List<Concept> = emptyList()) = ObjectType(
          qualifiedName,
          ObjectTypeDefinition(
             fields = fields.toSet(),
             annotations = annotations.toSet(),
             typeKind = TypeKind.Model,
             typeDoc = doc,
-            compilationUnit = CompilationUnit.unspecified()
+            compilationUnit = CompilationUnit.unspecified(),
+            satisfies = satisfies
          )
       )
+
+      /** "a", "a and b", "a, b and c" */
+      private fun plainList(items: List<String>): String =
+         if (items.size == 1) items.single() else items.dropLast(1).joinToString(", ") + " and " + items.last()
 
       private fun enumValue(enumName: String, name: String, value: String, synonymOf: String? = null) = EnumValue(
          name = name,
