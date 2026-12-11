@@ -23,13 +23,13 @@ jobs:
       - name: Build and test
         run: ./mvnw verify -B -ntp
       - name: Archive the jar
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ao-to-taxi.jar
           path: ao-to-taxi-cli/target/ao-to-taxi.jar
       - name: Archive test reports
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: test-reports-jvm
           path: |
@@ -59,13 +59,13 @@ jobs:
         run: ./mvnw -Pnative verify -B -ntp
       - name: Archive the binary
         run: cp ao-to-taxi-cli/target/ao-to-taxi ao-to-taxi-cli/target/ao-to-taxi-${{ matrix.platform }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ao-to-taxi-${{ matrix.platform }}
           path: ao-to-taxi-cli/target/ao-to-taxi-${{ matrix.platform }}
       - name: Archive test reports
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: test-reports-${{ matrix.platform }}
           path: ao-to-taxi-cli/target/failsafe-reports/
