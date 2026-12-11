@@ -17,6 +17,16 @@ It ships as a command, `ao-to-taxi`, built as a native binary (GraalVM) so it ru
 `packaging: split` (default) writes vocabulary and bindings as two packages, bindings depending on vocabulary;
 `packaging: single` writes them as one, which then can't go on TaxiHub (the report says so).
 
+## Install
+
+Download the archive for your platform from the
+[releases](https://github.com/taxilang/auto-ontology-taxi-exporter/releases) page, and put `ao-to-taxi` on your `PATH`:
+Linux (x86_64, aarch64), macOS (Apple silicon, Intel), Windows (x86_64), or the jar for anything with Java 21.
+`checksums.txt` lists each file's SHA-256.
+
+The macOS binaries aren't signed, so macOS blocks one downloaded with a browser. Clear that with
+`xattr -d com.apple.quarantine ao-to-taxi`.
+
 ## Use
 
 ```bash
@@ -67,8 +77,11 @@ Needs Taxi `1.75.0-SNAPSHOT`, for SchemaWriter fixes
 `repo.orbitalhq.com/snapshot`, which taxi-lang's `develop` builds publish to.
 
 CI (`.github/workflows/build.yml`) runs `verify` on every pull request, and builds the native binary and runs the
-smoke tests against it: on Linux for pull requests, and on Linux and macOS on `main`. Each native build keeps its
-binary as a workflow artifact.
+smoke tests against it: on Linux for pull requests, on Linux and macOS on `main`, and on all five platforms for a
+release tag or a manual run (Actions → Build → Run workflow). Each native build keeps its binary as a workflow artifact.
+
+To release, push a tag: `git tag v0.0.2 && git push origin v0.0.2`. Once every platform passes, the `release` job
+publishes a GitHub release with an archive per platform, the jar and `checksums.txt`.
 
 ### The native binary
 
