@@ -1,0 +1,44 @@
+// The declarations of Orbital's JDBC connector annotations, copied from Orbital's
+// connectors/jdbc-connector/.../JdbcConnectorTaxi.kt so the generated bindings can be
+// compiled without Orbital. Keep in step with that file.
+namespace com.orbitalhq.jdbc {
+   type ConnectionName inherits String
+   type DeleteCount inherits Int
+   model DeleteResult {
+      deletedCount : DeleteCount
+   }
+   type AffectedRowCount inherits Int
+   model UpdateResult {
+      affectedRows : AffectedRowCount
+   }
+   annotation SqlQuery {
+      sql : String
+   }
+   annotation UpsertOperation {
+        batchSize: Int?
+        batchDuration: Int?
+   }
+   annotation InsertOperation {
+        batchSize: Int?
+        batchDuration: Int?
+   }
+   annotation UpdateOperation {
+        batchSize: Int?
+        batchDuration: Int?
+   }
+   annotation DeleteOperation {
+        batchSize: Int?
+        batchDuration: Int?
+   }
+   annotation DatabaseService {
+      connection : ConnectionName
+   }
+
+   type SchemaName inherits String
+
+   annotation Table {
+      connection : ConnectionName
+      table : TableName inherits String
+      schema : SchemaName?
+   }
+}

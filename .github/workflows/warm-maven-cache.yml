@@ -1,0 +1,26 @@
+name: Warm Maven cache
+
+# GitHub evicts any Actions cache that hasn't been accessed for 7 days, and this repo may go quiet for weeks,
+# so builds would start with a cold cache. This touches the cache twice a week (as nebula's does).
+#
+# Note: GitHub auto-disables scheduled workflows after 60 days without repo activity: re-enable it from the
+# Actions tab if the repo has been dormant.
+
+on:
+  schedule:
+    - cron: '17 5 * * 1,4' # Mon + Thu, comfortably inside the 7-day window
+  workflow_dispatch:
+
+jobs:
+  warm-cache:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: maven
+      - name: Resolve dependencies
+        run: ./mvnw -B -ntp dependency:go-offline

@@ -1,0 +1,30 @@
+// Generated from Auto Ontology (http://localhost:37300, snapshot 2026-11-29T01:22:53+00:00). Do not edit: regenerate instead.
+namespace acme.ontology.bindings.crm {
+   [[ Core entity representing customer or business accounts. ]]
+   @com.orbitalhq.jdbc.Table(connection = "crm" , schema = "crm" , table = "accounts")
+   model Account {
+      @Id account_id : acme.ontology.CustomerId
+      account_name : acme.ontology.AccountName
+      primary_contact : acme.ontology.AccountPrimaryContact?
+      contact_email : acme.ontology.AccountContactEmail?
+      city : acme.ontology.AccountCity?
+      country : acme.ontology.CrmCountryName
+      account_type : acme.ontology.CrmAccountType
+      owner_rep_id : acme.ontology.SalesRepId?
+   }
+   
+   [[ Represents the individuals employed as sales representatives within the organization. ]]
+   @com.orbitalhq.jdbc.Table(connection = "crm" , schema = "crm" , table = "sales_reps")
+   model SalesRepresentative {
+      @Id rep_id : acme.ontology.SalesRepId
+      full_name : acme.ontology.SalesRepName
+      job_title : acme.ontology.SalesRepresentativeJobTitle?
+      office_city : acme.ontology.SalesRepresentativeOfficeCity?
+   }
+   
+   @com.orbitalhq.jdbc.DatabaseService(connection = "crm")
+   service CrmDatabase {
+      table accounts : lang.taxi.Array<acme.ontology.bindings.crm.Account>
+      table sales_reps : lang.taxi.Array<acme.ontology.bindings.crm.SalesRepresentative>
+   }
+}
