@@ -28,7 +28,7 @@
       <!-- Guava before 33.5 uses sun.misc.Unsafe, and from Java 24 that prints a four line "terminally deprecated
            method in sun.misc.Unsafe" warning each time the tool starts, from both the Java version and the native
            binary. 33.5 doesn't. -->
-      <guava.version>33.5.0-jre</guava.version>
+      <guava.version>33.8.0-jre</guava.version>
       <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
    </properties>
 
